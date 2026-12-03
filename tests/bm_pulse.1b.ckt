@@ -1,0 +1,12 @@
+'switch capacitor filter.  Use tr 0 50u .1u.  Gen freq 100k
+Vin   1  0  generator( 1. ) 
+C1   1  2  1.p
+R1   2  3  pulse iv={1/20u} pv={1/1p} delay=500n period=1u width=500n
+R2   3  0  pulse iv={1/1p} pv={1/20u} delay=500n period=1u width=500n
+C2   3  0  1.p ic=0.
+.gen freq=100k
+.print tran v(nodes) control(0) iter(0)
+.tran 0 50u .1u trace n basic
+.status notime
+.end
+

@@ -1,0 +1,10 @@
+'pulse cap filter
+Vin   1  0  1
+C1   1  2  pulse iv=20u pv=1u delay=100n period=30u rise=10u
+R1   2  0  100
+.print tran i(R1) y(C1) c(C1) v(nodes) control(0) iter(0)
+.tran 0 50u 1u basic
+.tran 100u basic
+.status notime
+.end
+
