@@ -17,6 +17,7 @@ associated tarball. This file summarizes the important changes.
 - no more logic in electrical node
 - provide MakeTest alongside 0oconf
 - logic nodes are plugins
+- pulse model: bump to hard events
 - ..
 
 == 20260729-dev

@@ -184,6 +184,7 @@ TIME_PAIR EVAL_BM_PULSE::tr_review(COMPONENT* d)const
 {
   ELEMENT* e = prechecked_cast<ELEMENT*>(d);
   assert(e);
+#if 0 // enable to get ambiguous events
   double raw_time = d->_sim->_time0 + d->_sim->_dtmin * 2;
 
   if (raw_time <= _delay) {
@@ -213,6 +214,7 @@ TIME_PAIR EVAL_BM_PULSE::tr_review(COMPONENT* d)const
   assert(d->_time_by.dt_estimate() > 0);
   assert(d->_time_by.event() > d->_sim->_time0 + d->_sim->_dtmin);
   assert(d->_time_by.dt_estimate() > d->_sim->_dtmin);
+#endif
 
   if(e->_y1.x == e->_time[0]){
     d->q_accept();
