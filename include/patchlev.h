@@ -1,1 +1,1 @@
-#define PATCHLEVEL "gen 2026.11.06"
+#define PATCHLEVEL "gen 2026.12.06"

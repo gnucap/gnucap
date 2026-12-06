@@ -116,7 +116,7 @@ bool EVAL_BM_GENERATOR::operator==(const COMMON_COMPONENT& x)const
   }
   bool rv = p && EVAL_BM_ACTION_BASE::operator==(x);
   if (rv) {
-  }else{ untested();
+  }else{
   }
   return rv;
 }
