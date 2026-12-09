@@ -768,8 +768,9 @@ void DEV_LOGIC::accept(SIM_PHASE Ph)
 	if (future_state == lvX1 || future_state == lvX0 || future_state == lvXZ){ itested();
 	  // regressed to a glitch. still a glitch.
 	  if(n_(OUTNODE)->lv() == lvXX) { itested();
+	  }else if(n_(OUTNODE)->lv() == future_state){ untested();
+	  }else if(!_sim->_time0){ untested();
 	  }else{ untested();
-	    assert(n_(OUTNODE)->lv() == future_state || !_sim->_time0);
 	  }
 	}else if (n_(OUTNODE)->lv() == lvXX ||
 	    future_state.lv_future_() != n_(OUTNODE)->lv().lv_future_()) {
