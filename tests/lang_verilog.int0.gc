@@ -1,0 +1,20 @@
+option list
+options debug
+
+verilog
+module t(x,y);
+electrical x,y;
+inout x,y;
+parameter integer a = 1.5;
+parameter integer b = 2.5;
+parameter integer s1 = a + b;
+parameter real c = 1.5;
+parameter real d = 2.5;
+parameter integer s2 = c + d;
+resistor #(.r(s1)) r1(x,y);
+resistor #(.r(s2)) r2(x,y);
+endmodule
+
+t t1(x,y);
+print op r(t1.r*)
+op

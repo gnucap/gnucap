@@ -730,7 +730,9 @@ inline void PARAMETER<T>::parse(CS& cmd)
   }else{
     std::string name;
     //cmd >> name;
+    trace1("PPARSE0", cmd.tail());
     name = cmd.ctos(",=();", "'{\"", "'}\"");
+    trace2("PPARSE1", name, cmd.tail());
     if (cmd) {
       if (cmd.match1('(')) {
 	_s = name + '(' + cmd.ctos("", "(", ")") + ')';

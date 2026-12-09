@@ -39,11 +39,11 @@ void parse(CS& cmd, PARAM_LIST* pl, CARD* owner)
   }
   PARAM_INSTANCE par;
   int type = 0;
-  if(cmd >> "real"){
+  if(cmd >> "real "){
     type = 1;
-  }else if(cmd >> "integer"){
+  }else if(cmd >> "integer "){
     type = 2;
-  }else if(cmd >> "string"){
+  }else if(cmd >> "string "){
     type = 3;
   }else{
   }
@@ -51,7 +51,7 @@ void parse(CS& cmd, PARAM_LIST* pl, CARD* owner)
   if(Scope->is_verilog_math()){
     type += 10;
     if(Scope == &CARD_LIST::card_list) {
-      error(bLOG, "Top level parameter. Not within spec, use with care\n");
+      error(bDEBUG, "Top level parameter. Not within spec, use with care\n");
     }else{ untested();
     }
   }else if(type == 0){
@@ -94,6 +94,7 @@ void parse(CS& cmd, PARAM_LIST* pl, CARD* owner)
     }
     std::string Name;
 
+    trace1("parse", cmd.tail());
     cmd >> Name >> '=' >> par;
 
     trace2("parsed", Name, par.string());

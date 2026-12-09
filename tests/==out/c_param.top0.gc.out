@@ -1,0 +1,22 @@
+"options debug "
+"verilog "
+"parameter integer a = {1.5};"
+Top level parameter. Not within spec, use with care
+"parameter integer b = {2.5};"
+Top level parameter. Not within spec, use with care
+"parameter integer s1 = {a + b};"
+Top level parameter. Not within spec, use with care
+"parameter real c = 1.5;"
+Top level parameter. Not within spec, use with care
+"parameter real d = 2.5;"
+Top level parameter. Not within spec, use with care
+"parameter integer s2 = {c + d};"
+Top level parameter. Not within spec, use with care
+"resistor #(.r(s1)) r1(x,y);"
+"resistor #(.r(s2)) r2(x,y);"
+""
+"print op r(r*)"
+"op"
+#           r(r1)      r(r2)     
+ 27.        5.         4.        
+"end"
