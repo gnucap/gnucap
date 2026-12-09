@@ -94,7 +94,6 @@ protected: // override virtual
 protected:
   const ELEMENT* _input;
 private:
-  double	_in[OPT::_keep_time_steps];
   state_t	_state[OPT::_keep_time_steps];
 };
 /*--------------------------------------------------------------------------*/
@@ -381,7 +380,6 @@ SWITCH_BASE::SWITCH_BASE(COMMON_COMPONENT* c)
   :ELEMENT(c),
    _input(nullptr)
 {
-  std::fill_n(_in, int(OPT::_keep_time_steps), 0.);
   std::fill_n(_state, int(OPT::_keep_time_steps), _UNKNOWN);
 }
 /*--------------------------------------------------------------------------*/
@@ -389,7 +387,6 @@ SWITCH_BASE::SWITCH_BASE(const SWITCH_BASE& p)
   :ELEMENT(p),
    _input(nullptr)
 {
-  notstd::copy_n(p._in, int(OPT::_keep_time_steps), _in);
   notstd::copy_n(p._state, int(OPT::_keep_time_steps), _state);  
 }
 /*--------------------------------------------------------------------------*/
@@ -467,7 +464,7 @@ void SWITCH_BASE::tr_advance()
   assert(m);
   
    _state[1] = _state[0];
-  _y[0].x = _in[1] = _in[0];
+  assert(_y[0].x == _y[1].x);
   
   if (_y[0].x >= m->von) {
     _state[0] = _ON;
@@ -569,20 +566,26 @@ TIME_PAIR SWITCH_BASE::tr_review()
   const MODEL_SWITCH* m = prechecked_cast<const MODEL_SWITCH*>(c->model());
   assert(m);
   
-  _in[0] = (_input)
+  _y[0].x = (_input)
     ? CARD::probe(_input,"I")
     : n_(IN1).v0() - n_(IN2).v0();
 
-  double old_dt = _time[0] - _time[1];
-  double old_dv = _in[0] - _in[1];
+  if(_sim->_time0 == _time[0]){
+  }else{ untested();
+  }
+
+  assert(_dt == _time[0] - _time[1] || _time[0] == _time[1]);
+  double dt = _dt = _time[0] - _time[1];
+  assert(_time[0] == _sim->_time0);
+  double old_dv = _y[0].x - _y[1].x;
 
   if (_state[0] != _ON  &&  old_dv > 0) {
-    double new_dv = m->von - _in[1];
-    double new_dt = old_dt * new_dv / old_dv;
+    double new_dv = m->von - _y[1].x;
+    double new_dt = dt * new_dv / old_dv;
     _time_by.min_event(_time[1] + new_dt);
   }else if (_state[0] != _OFF  &&  old_dv < 0) {
-    double new_dv = m->voff - _in[1];
-    double new_dt = old_dt * new_dv / old_dv;
+    double new_dv = m->voff - _y[1].x;
+    double new_dt = dt * new_dv / old_dv;
     _time_by.min_event(_time[1] + new_dt);
   }else{
     assert(_time_by.event() == NEVER);
