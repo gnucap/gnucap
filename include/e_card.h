@@ -26,6 +26,7 @@
 #define E_CARD_H
 #include "u_sim_data.h"
 #include "e_base.h"
+#include "e_common.h"
 /*--------------------------------------------------------------------------*/
 // this file
 class CARD;

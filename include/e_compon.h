@@ -27,14 +27,12 @@
 #include "u_sim_data.h"
 #include "u_time_pair.h"
 #include "u_parameter.h"
-#include "l_pool.h"
 #include "e_card.h"
 #include "m_conchk.h"
 /*--------------------------------------------------------------------------*/
 // this file
 class COMMON_COMPONENT;
 class COMPONENT;
-typedef COMMON_COMPONENT COMMON; // temporary
 /*--------------------------------------------------------------------------*/
 // external
 class MODEL_CARD;
@@ -49,31 +47,20 @@ struct Exception_Precalc :public Exception{
   }
 };
 /*--------------------------------------------------------------------------*/
-enum {CC_STATIC=27342}; // mid-sized arbitrary positive int
-// pass this as an argument to a common constructor to mark it as static,
-// so it won't be deleted
-/*--------------------------------------------------------------------------*/
-class INTERFACE COMMON_COMPONENT : public CKT_BASE {
+class INTERFACE COMMON_COMPONENT : public COMMON {
   mutable COMMON* _next_common{nullptr};
 protected: // probably obsolete
   std::string	_modelname;
 private:
   mutable const MODEL_CARD* _model;
-  int		_attach_count;
-  static POOL<COMMON_COMPONENT> _commons;
 public:
-  static void attach_common(COMMON_COMPONENT* c, COMMON_COMPONENT** to);
-  static void detach_common(COMMON_COMPONENT** from);
-  static void unique_common(COMMON_COMPONENT**c);
-  static void unlink_common(COMMON_COMPONENT*c);
-  bool is_shared()const {return _attach_count > 1;}
-  void attach_next(COMMON* c) { attach_common(c, &_next_common); }
-  void detach_next() { detach_common(&_next_common); }
+  void attach_next(COMMON* c) { COMMON::attach_common(c, &_next_common); }
+  void detach_next()override final { COMMON::detach_common(&_next_common); }
   bool has_next()const { return _next_common; }
 private:
   COMMON_COMPONENT& operator=(const COMMON_COMPONENT&)
 			      {unreachable(); return *this;}
-  explicit COMMON_COMPONENT() : CKT_BASE() {unreachable();incomplete();}
+  explicit COMMON_COMPONENT() : COMMON() {unreachable();incomplete();}
 protected:
   explicit COMMON_COMPONENT(const COMMON_COMPONENT& p);
   explicit COMMON_COMPONENT(int c);
@@ -133,11 +120,8 @@ public:
   virtual std::string name()const	= 0;
 
 public:
-  bool operator==(const COMMON&x)const{ return !compare(x); }
-  bool operator<(const COMMON&x)const {untested(); return compare(x)<0; }
-  bool operator!=(const COMMON& x)const {return compare(x);}
-  virtual int   compare(const COMMON&)const;
-  virtual bool  has_less()const {return false;}
+  virtual int   compare(const COMMON&)const override;
+  // virtual bool  has_less()const override {return false;}
 
 public:
   std::string	      modelname()const	{return _modelname;}
@@ -161,9 +145,25 @@ private:
   PARAM_LIST const* params()const {
     return const_cast<COMMON_COMPONENT*>(this)->params();
   }
+public: // ** shims
+  static void attach_common(COMMON* c, COMMON_COMPONENT** to) {
+    COMMON* to_ = *to;
+    COMMON::attach_common(c, &to_);
+    *to = prechecked_cast<COMMON_COMPONENT*>(to_);
+  }
+  static void detach_common(COMMON_COMPONENT** from) {
+    COMMON* from_ = *from;
+    COMMON::detach_common(&from_);
+    assert(!from_);
+    *from = nullptr;
+  }
 public:
-  COMMON const* next_common()const { return _next_common; }
-  COMMON* next_common() { return _next_common; }
+  COMMON_COMPONENT const* next_common()const {
+    return prechecked_cast<COMMON_COMPONENT const*>(_next_common);
+  }
+  COMMON_COMPONENT* next_common() {
+    return prechecked_cast<COMMON_COMPONENT*>(_next_common);
+  }
 public:
   HS_PARAM const* hsparam()const{
     return const_cast<COMMON_COMPONENT*>(this)->hsparam();
@@ -192,27 +192,12 @@ public:
   }
 };
 /*--------------------------------------------------------------------------*/
-/* note on _attach_count ...
- * The int argument is the initial _attach_count (default = 0)
- * Set it to CC_STATIC for static default versions that will never be deleted.
- * Set it to 0 (default) for auto versions, so they can be deleted.
- * A common will not be deleted on a detach if its _attach_count != 0
- * A failed assertion from the common destructor probably means
- * the common is being deleted before a device it is attached to is,
- * without being first detached.
- * This is why ~COMPONENT destroys the subckt explicitly.
- *
- * Static commons (CC_STATIC) must be in file scope, not in function scope,
- * because local statics are deleted first, before any globals.
- * //BUG// possible portability problem.  What is deletion order?
- */
-/*--------------------------------------------------------------------------*/
 class INTERFACE COMPONENT : public CARD {
 private:
   // meets short,int,bool (7 bytes, needs 1)
   bool	    _converged{false};
 private:
-  COMMON_COMPONENT* _common{nullptr};
+  COMMON* _common{nullptr};
   float	    _mfactor_fixed{1.0};	// composite, including subckt mfactor
   int	    _q_for_eval{-1};
 public:
@@ -268,12 +253,21 @@ public:	// state, aux data
   void attach_model() /*const*/;
   //--------------------------------------------------------------------
   // common
-  COMMON_COMPONENT* mutable_common()	  {return _common;}
-  const COMMON_COMPONENT* common()const	  {return _common;}
+  COMMON_COMPONENT* mutable_common()	  {return prechecked_cast<COMMON_COMPONENT*>(_common);}
+  const COMMON_COMPONENT* common()const	  {return prechecked_cast<COMMON_COMPONENT const*>(_common);}
   bool	has_common()const		  {return _common;}
-  void	attach_common(COMMON_COMPONENT*c) {COMMON_COMPONENT::attach_common(c,&_common);}
-  void	detach_common()			  {COMMON_COMPONENT::detach_common(&_common);}
+  void	attach_common(COMMON_COMPONENT*c) {COMMON::attach_common(c, &_common);}
+  void	attach_common(COMMON*c)           {COMMON::attach_common(c, &_common);}
+  void	detach_common()			  {COMMON::detach_common(&_common);}
   void	deflate_common();
+
+public: // ** shims
+  // void attach_common(COMMON* c, COMMON_COMPONENT** to)
+  // {return COMMON::attach_common(c, *to);}
+  // void detach_common(COMMON_COMPONENT** from)
+  // {return detach_common(reinterpret_cast<COMMON**>(from));}
+  // void unique_common(COMMON_COMPONENT**c)
+  // { untested();return unique_common(reinterpret_cast<COMMON**>(c));}
   //--------------------------------------------------------------------
 public:	// type
   void  set_dev_type(const std::string& new_type) override;

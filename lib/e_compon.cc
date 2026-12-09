@@ -41,10 +41,9 @@ static void check_pool_consistency()
 }
 /*--------------------------------------------------------------------------*/
 COMMON_COMPONENT::COMMON_COMPONENT(const COMMON_COMPONENT& p)
-  :CKT_BASE(p),
+  :COMMON(p),
    _modelname(p._modelname),
-   _model(p._model),
-   _attach_count(0)
+   _model(p._model)
 {
   attach_next(p._next_common);
   if(_model){
@@ -54,10 +53,9 @@ COMMON_COMPONENT::COMMON_COMPONENT(const COMMON_COMPONENT& p)
 }
 /*--------------------------------------------------------------------------*/
 COMMON_COMPONENT::COMMON_COMPONENT(int c)
-  :CKT_BASE(),
+  :COMMON(c),
    _modelname(),
-   _model(nullptr),
-   _attach_count(c)
+   _model(nullptr)
 {
 }
 /*--------------------------------------------------------------------------*/
@@ -66,10 +64,10 @@ COMMON_COMPONENT::~COMMON_COMPONENT()
   trace1("common,destruct", _attach_count);
   if(_attach_count == 0){
     // not attached to anything.
-  }else if(_attach_count == CC_STATIC) { itested();
+  }else if(_attach_count == CC_STATIC) {
     // static, not attached to anything.
     unlink_common(this);
-  }else if(_attach_count > CC_STATIC) {
+  }else if(_attach_count > CC_STATIC) { untested();
     // static, still attached to another common
     // the other is static (presumably), but
     // there seems no way to influence destruction order
@@ -78,132 +76,6 @@ COMMON_COMPONENT::~COMMON_COMPONENT()
   }
   detach_next();
   attach((MODEL_CARD*)nullptr);
-  assert(!next_common());
-}
-/*--------------------------------------------------------------------------*/
-void COMMON_COMPONENT::attach_common(COMMON_COMPONENT*c, COMMON_COMPONENT**to)
-{
-  assert(to);
-  trace2("attach", c, *to);
-
-  if (c == *to) {
-    // The new and old are the same object.  Do nothing.
-  }else if (!c) {
-    // There is no new common.  probably a simple element
-    detach_common(to);
-  }else if (!*to) {
-    // No old one, but have a new one.
-    unique_common(&c);
-    ++(c->_attach_count);
-    trace1("++1", c->_attach_count);
-    *to = c;
-  }else if (c->compare(**to)) {
-    // They are different, usually by edit.
-    unique_common(&c);
-    assert(c != *to);
-    assert(c->compare(**to));
-    detach_common(to);
-    ++(c->_attach_count);
-    trace1("++2", c->_attach_count);
-    *to = c;
-  }else if (c->_attach_count == 0) {
-    // The new and old are identical.
-    // Use the old one.
-    // The new one is not used anywhere, so throw it away.
-    trace1("delete", c->_attach_count);    
-    delete c;
-  }else if (c->_attach_count == CC_STATIC) { untested();
-    // need to cleanup anyway.
-    c->detach_next();
-  }else{untested();
-    trace2("identical", c->_attach_count, *to);
-    assert(!c->has_less());
-    // The new and old are identical.
-    // Use the old one.
-    // The new one is also used somewhere else, so keep it.
-  }
-}
-/*--------------------------------------------------------------------------*/
-void COMMON_COMPONENT::detach_common(COMMON_COMPONENT** from)
-{
-  trace1("detach", *from);
-  assert(from);
-  if (*from) {
-    assert((**from)._attach_count > 0);
-    --((**from)._attach_count);
-    trace1("--", (**from)._attach_count);
-    if ((**from)._attach_count == 0) {
-      trace1("delete", (**from)._attach_count);
-      unlink_common(*from);
-      delete *from;
-    }else if ((**from)._attach_count == CC_STATIC) {
-      trace1("cleanup", (**from)._attach_count);
-      (*from)->detach_next();
-    }else{
-      trace1("nodelete", (**from)._attach_count);
-    }
-    *from = nullptr;
-  }else{
-  }
-}
-/*--------------------------------------------------------------------------*/
-void COMMON_COMPONENT::unique_common(COMMON_COMPONENT**c)
-{
-  assert(c);
-  assert(*c);
-
-  COMMON_COMPONENT* d = *c;
-
-  int ac = (*c)->_attach_count;
-  trace1("unique_common", (*c)->_attach_count);
-
-  if(ac == CC_STATIC){
-    // static objects are already unique..
-    // (and may become invalid)
-    // leave them alone
-  }else if(!(*c)->has_less()){
-  }else if(ac == 0){
-    d = COMMON_COMPONENT::_commons[*c];
-    if(d == *c){
-      // assert(d->_attach_count);
-    }else{ // 70566
-      // using d which is attached to sth else.
-      // c is no longer needed.
-      assert(d->_attach_count);
-      delete *c;
-      *c = d;
-    }
-  }else if(ac > CC_STATIC){
-  }else{
-    assert(*c == COMMON_COMPONENT::_commons[*c]);
-    assert(d->_attach_count);
-  }
-
-#if 0
-  if(d != *c){
-    assert(!(*d < **c) || !(*d == **c));
-    assert(!(**c < *d) || !(*d == **c));
-    assert(!(**c < *d && *d < **c) || (*d == **c));
-    assert(*d == **c);
-  }else{
-    assert(*d == **c);
-  }
-#endif
-
-}
-/*--------------------------------------------------------------------------*/
-void COMMON_COMPONENT::unlink_common(COMMON_COMPONENT*c)
-{
-  trace1("unlink", c->_attach_count);
-  assert(c->_attach_count == 0
-       ||c->_attach_count == CC_STATIC);
-  if(c->has_less()){
-    assert(COMMON_COMPONENT::_commons.size());
-    size_t howmany = COMMON_COMPONENT::_commons.unlink(c);
-    (void) howmany;
-    assert(howmany);
-  }else{
-  }
 }
 /*--------------------------------------------------------------------------*/
 COMMON_COMPONENT& COMMON_COMPONENT::attach(const MODEL_CARD* m)
@@ -930,7 +802,7 @@ void COMPONENT::precalc_last()
 int COMPONENT::is_valid() const
 {
   if(has_common()) {
-    return _common->is_valid(this);
+    return common()->is_valid(this);
   }else{
     return 1;
   }
@@ -1248,7 +1120,7 @@ TIME_PAIR COMPONENT::tr_review()
 {
   _time_by.reset();
   if(has_common()) {
-    return _common->tr_review(this);
+    return common()->tr_review(this);
   }else{itested();
     return _time_by;
   }
@@ -1257,7 +1129,7 @@ TIME_PAIR COMPONENT::tr_review()
 void COMPONENT::tr_accept()
 {
   if(has_common()) {
-    _common->tr_accept(this);
+    common()->tr_accept(this);
   }else{
   }
 }

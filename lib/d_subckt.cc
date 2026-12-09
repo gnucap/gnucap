@@ -224,7 +224,7 @@ DEV_SUBCKT_PROTO::DEV_SUBCKT_PROTO(const DEV_SUBCKT_PROTO& p)
   :DEV_SUBCKT(p)
 {
   new_subckt();
-  attach_common(nullptr);
+  detach_common();
   attach_common(p.common()->clone());
 }
 /*--------------------------------------------------------------------------*/

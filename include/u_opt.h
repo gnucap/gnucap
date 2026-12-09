@@ -45,7 +45,7 @@ enum method_t {meUNKNOWN=0,	// no method set
 	       meTRAPEULER,	// alt trap & euler
 	       meNUM_METHODS};	// number of methods (array dimension)
 /*--------------------------------------------------------------------------*/
-inline int compare(method_t a, method_t b)
+inline int compare_(method_t a, method_t b)
 {
   if(a<b){
     return -1;
