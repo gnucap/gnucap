@@ -1,0 +1,20 @@
+Since Dec '26 the comparison interface for COMMON_COMPONENT has changed
+
+- new base class "COMMON"
+- COMMON_COMPONENT is a COMMON
+- introduce virtual int compare(COMMON const&)
+- operator==, operator< are no longer virtual
+- virtual bool has_less()const specifies compare behaviour
+
+compare return values.
+- a.compare(b) == 0 means a == b.
+- a.compare(b) < 0 means a < b
+
+Needs code changes in existing COMMON_COMPONENTs
+- replace operator== call by negated compare call
+- implement one of
+  - compare returns negated former operator== and
+  - has_less returns false
+  or
+  - compare returns total ordering and
+  - has_less returns true

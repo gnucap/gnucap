@@ -18,6 +18,7 @@ associated tarball. This file summarizes the important changes.
 - provide MakeTest alongside 0oconf
 - logic nodes are plugins
 - pulse model: bump to hard events
+- COMMON_COMPONENT comparison API change, see README.compare
 - ..
 
 == 20260729-dev
