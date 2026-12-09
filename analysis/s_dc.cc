@@ -55,8 +55,9 @@ private:
   std::string name()const override{untested(); return "sweepval";}
 
 private: // override virtual
-  bool operator==(const COMMON_COMPONENT& p) const override {
-    return dynamic_cast<SWEEPVAL const*>(&p);
+  int compare(const COMMON& p) const override {
+    assert(!has_less());
+    return !dynamic_cast<SWEEPVAL const*>(&p);
   }
   bool has_tr_eval()const override {return true;}
   bool has_ac_eval()const override {untested(); return true;}

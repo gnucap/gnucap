@@ -55,7 +55,7 @@ public:
   explicit      EVAL_BM_SFFM(int c=0);
 		~EVAL_BM_SFFM()		{}
 private: // override vitrual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_SFFM(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -97,7 +97,7 @@ EVAL_BM_SFFM::EVAL_BM_SFFM(const EVAL_BM_SFFM& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_SFFM::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_SFFM::compare(const COMMON& x)const
 {
   const EVAL_BM_SFFM* p = dynamic_cast<const EVAL_BM_SFFM*>(&x);
   bool rv = p
@@ -109,11 +109,12 @@ bool EVAL_BM_SFFM::operator==(const COMMON_COMPONENT& x)const
     && _samples == p->_samples
     && _zero == p->_zero
     && _peak == p->_peak
-    && EVAL_BM_ACTION_BASE::operator==(x);
+    && !EVAL_BM_ACTION_BASE::compare(x);
   if (rv) {
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_SFFM::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

@@ -97,11 +97,11 @@ void COMMON_COMPONENT::attach_common(COMMON_COMPONENT*c, COMMON_COMPONENT**to)
     ++(c->_attach_count);
     trace1("++1", c->_attach_count);
     *to = c;
-  }else if (*c != **to) {
+  }else if (c->compare(**to)) {
     // They are different, usually by edit.
     unique_common(&c);
     assert(c != *to);
-    assert(*c != **to);
+    assert(c->compare(**to));
     detach_common(to);
     ++(c->_attach_count);
     trace1("++2", c->_attach_count);
@@ -475,7 +475,7 @@ void COMMON_COMPONENT::ac_eval(ELEMENT*x)const
   }
 }
 /*--------------------------------------------------------------------------*/
-int COMMON_COMPONENT::compare(const COMMON_COMPONENT& x) const
+int COMMON_COMPONENT::compare(const COMMON& x) const
 {
 #ifndef NDEBUG
   if(this == &x){ itested();
@@ -507,8 +507,10 @@ int COMMON_COMPONENT::compare(const COMMON_COMPONENT& x) const
   }else{
   }
 #endif
+  auto cc = prechecked_cast<COMMON_COMPONENT const*>(&x);
+  assert(cc);
 
-  c0 =  intptr_t(next_common()) - intptr_t(x.next_common());
+  c0 =  intptr_t(next_common()) - intptr_t(cc->next_common());
   if(c0 < 0) {
     return -1;
   }else if(c0 > 0) {
@@ -516,7 +518,7 @@ int COMMON_COMPONENT::compare(const COMMON_COMPONENT& x) const
   }else{
   }
 
-  c0 = intptr_t(_model) - intptr_t(x._model);
+  c0 = intptr_t(_model) - intptr_t(cc->_model);
   if(c0 < 0) {
     return -1;
   }else if(c0 > 0) {
@@ -524,33 +526,12 @@ int COMMON_COMPONENT::compare(const COMMON_COMPONENT& x) const
   }else{
   }
 
-  if(int c1 = _modelname.compare(x._modelname)) {
+  if(int c1 = _modelname.compare(cc->_modelname)) {
     return c1;
   }else{
   }
 
   return 0;
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_COMPONENT::operator==(const COMMON_COMPONENT& x)const
-{
-#ifndef NDEBUG
-  if(this == &x){ itested();
-    // redundant call, should not get here.
-#ifndef DEBUG_POOL
-    unreachable();
-#endif
-    // return true;
-  }else if(&typeid(*this) != &typeid(x)){ untested();
-    // impossible call, should not get here.
-    unreachable();
-    // return false;
-  }else{
-  }
-#endif
-  return (_modelname == x._modelname
-	  && _next_common == x._next_common
-	  && _model == x._model);
 }
 /*--------------------------------------------------------------------------*/
 int COMMON_COMPONENT::set_param_by_name(std::string Name, std::string Value)

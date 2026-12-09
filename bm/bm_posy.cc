@@ -49,7 +49,7 @@ public:
   explicit      EVAL_BM_POSY(int c=0);
 		~EVAL_BM_POSY()		{}
 private: // override vitrual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_POSY(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -84,7 +84,7 @@ EVAL_BM_POSY::EVAL_BM_POSY(const EVAL_BM_POSY& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_POSY::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_POSY::compare(const COMMON& x)const
 {
   const EVAL_BM_POSY* p = dynamic_cast<const EVAL_BM_POSY*>(&x);
   bool rv = p
@@ -94,11 +94,12 @@ bool EVAL_BM_POSY::operator==(const COMMON_COMPONENT& x)const
     && _odd == p->_odd
     && _even == p->_even
     && _table == p->_table
-    && EVAL_BM_ACTION_BASE::operator==(x);
+    && !EVAL_BM_ACTION_BASE::compare(x);
   if (rv) {
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_POSY::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

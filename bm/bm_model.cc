@@ -38,8 +38,7 @@ public:
   explicit      EVAL_BM_MODEL(int c=0);
 		~EVAL_BM_MODEL()	{detach_common(&_func);}
 private: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
-  bool		operator<(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   bool		has_less()const override	{return true;}
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_MODEL(*this);}
   void		parse_common_obsolete_callback(CS&)override;
@@ -82,24 +81,11 @@ EVAL_BM_MODEL::EVAL_BM_MODEL(const EVAL_BM_MODEL& p)
   attach_common(p._func, &_func);
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_MODEL::operator==(const COMMON_COMPONENT& x)const
-{
-  const EVAL_BM_MODEL* p = dynamic_cast<const EVAL_BM_MODEL*>(&x);
-  bool rv = p
-    && _arglist == p->_arglist
-    && _func == p->_func
-    && EVAL_BM_ACTION_BASE::operator==(x);
-  if (rv) {
-  }else{
-  }
-  return rv;
-}
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_MODEL::operator<(const COMMON_COMPONENT& x)const
+int EVAL_BM_MODEL::compare(const COMMON& x)const
 {
   int c = EVAL_BM_ACTION_BASE::compare(x);
   if(c) {
-    return c < 0;
+    return c;
   }else {
   }
 
@@ -108,17 +94,16 @@ bool EVAL_BM_MODEL::operator<(const COMMON_COMPONENT& x)const
 
   c = _arglist.compare(p->_arglist);
   if(c) {
-    return c < 0;
+    return c;
   }else{
   }
 
   intptr_t c0 = intptr_t(_func) - intptr_t(p->_func);
   if(c0) {
-    return c0 < 0;
+    return c0>0?1:-1;
   }else{
+    return 0;
   }
-
-  return false;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_MODEL::parse_common_obsolete_callback(CS& cmd) //used

@@ -37,7 +37,7 @@ public:
   explicit      EVAL_BM_COMPLEX(int c=0);
 		~EVAL_BM_COMPLEX()	{}
 private: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_COMPLEX(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
   void		tr_eval(ELEMENT*)const override;
@@ -60,16 +60,17 @@ EVAL_BM_COMPLEX::EVAL_BM_COMPLEX(const EVAL_BM_COMPLEX& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_COMPLEX::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_COMPLEX::compare(const COMMON& x) const
 {
   const EVAL_BM_COMPLEX* p = dynamic_cast<const EVAL_BM_COMPLEX*>(&x);
   bool rv = p
     && _value == p->_value
-    && EVAL_BM_ACTION_BASE::operator==(x);
+    && !EVAL_BM_ACTION_BASE::compare(x);
   if (rv) {
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_COMPLEX::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

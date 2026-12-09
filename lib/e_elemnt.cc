@@ -51,25 +51,18 @@ public:
 
   std::string name()const override { untested(); return _name; }
   void set_name(std::string const& n) { _name = n; }
-  bool operator==(COMMON_COMPONENT const&p)const override {
-    auto cv = dynamic_cast<COMMON_VALUE const*>(&p);
-    return cv && cv->_name == _name
-      && EVAL_BM_BASE::operator==(p);
-  }
-  bool operator<(const COMMON_COMPONENT&x)const override {
-    int c = EVAL_BM_BASE::compare(x);
-    if(c){
-      return c < 0;
+  int compare(const COMMON&x)const override {
+    if(int c = EVAL_BM_BASE::compare(x)) {
+      return c;
     }else{
     }
     auto p = prechecked_cast<COMMON_VALUE const*>(&x);
     assert(p);
-    c = _name.compare(p->_name);
-    if(c){
-      return c < 0;
+    if(int c = _name.compare(p->_name)) {
+      return c;
     }else{
     }
-    return false;
+    return 0;
   }
   bool has_less()const override {return true;}
 

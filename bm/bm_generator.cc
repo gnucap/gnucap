@@ -65,7 +65,7 @@ public:
   explicit      EVAL_BM_GENERATOR(int c=0);
 		~EVAL_BM_GENERATOR()	{}
 private: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_GENERATOR(*this);}
   int		param_count()const override {return genparam_count;}
   std::string	param_name(int i)const override;
@@ -108,17 +108,18 @@ EVAL_BM_GENERATOR::EVAL_BM_GENERATOR(const EVAL_BM_GENERATOR& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_GENERATOR::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_GENERATOR::compare(const COMMON& x) const
 {
   const EVAL_BM_GENERATOR* p = dynamic_cast<const EVAL_BM_GENERATOR*>(&x);
   if (p) {
   }else{
   }
-  bool rv = p && EVAL_BM_ACTION_BASE::operator==(x);
+  bool rv = p && !EVAL_BM_ACTION_BASE::compare(x);
   if (rv) {
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_GENERATOR::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

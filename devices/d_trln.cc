@@ -50,7 +50,7 @@ private:
   explicit COMMON_TRANSLINE(const COMMON_TRANSLINE& p);
 public:
   explicit COMMON_TRANSLINE(int c=0);
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override {return new COMMON_TRANSLINE(*this);}
 
   void		set_param_by_index(int, std::string&, int)override;
@@ -194,7 +194,7 @@ COMMON_TRANSLINE::COMMON_TRANSLINE(const COMMON_TRANSLINE& p)
   }
 }
 /*--------------------------------------------------------------------------*/
-bool COMMON_TRANSLINE::operator==(const COMMON_COMPONENT& x)const
+int COMMON_TRANSLINE::compare(const COMMON& x)const
 {
   const COMMON_TRANSLINE* p = dynamic_cast<const COMMON_TRANSLINE*>(&x);
   bool rv = p
@@ -208,14 +208,15 @@ bool COMMON_TRANSLINE::operator==(const COMMON_COMPONENT& x)const
     && f == p->f
     && nl == p->nl
     && icset == p->icset
-    && COMMON_COMPONENT::operator==(x);
+    && !COMMON_COMPONENT::compare(x);
   if (rv) {
     for (int i=0; i<NUM_INIT_COND; ++i) {
       rv &= ic[i] == p->ic[i];
     }
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void COMMON_TRANSLINE::set_param_by_index(int I, std::string& Value, int Offset)

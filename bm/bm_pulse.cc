@@ -52,7 +52,7 @@ public:
   explicit      EVAL_BM_PULSE(int c=0);
 		~EVAL_BM_PULSE()	{}
 private: // override vitrual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_PULSE(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -93,7 +93,7 @@ EVAL_BM_PULSE::EVAL_BM_PULSE(const EVAL_BM_PULSE& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_PULSE::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_PULSE::compare(const COMMON& x)const
 {
   const EVAL_BM_PULSE* p = dynamic_cast<const EVAL_BM_PULSE*>(&x);
   bool rv = p
@@ -104,11 +104,12 @@ bool EVAL_BM_PULSE::operator==(const COMMON_COMPONENT& x)const
     && _fall == p->_fall
     && _width == p->_width
     && _period == p->_period
-    && EVAL_BM_ACTION_BASE::operator==(x);
+    && !EVAL_BM_ACTION_BASE::compare(x);
   if (rv) {
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_PULSE::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

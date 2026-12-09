@@ -120,45 +120,16 @@ static void make_common_destructor(std::ofstream& out, const Device& d)
     "/*--------------------------------------------------------------------------*/\n";
 }
 /*--------------------------------------------------------------------------*/
-static void make_common_operator_equal(std::ofstream& out, const Device& d)
-{
-  make_tag();
-  out <<
-    "bool COMMON_" << d.name() << "::operator==(const COMMON_COMPONENT& x)const\n"
-    "{\n"
-    "  if(this == &x){\n"
-    "    return true;\n"
-    "  }else{\n"
-    "    return COMMON_" << d.name() << "::compare(x) == 0;\n"
-    "  }\n"
-    "}\n"
-    "/*--------------------------------------------------------------------------*/\n";
-}
-/*--------------------------------------------------------------------------*/
-static void make_common_operator_less(std::ofstream& out, const Device& d)
-{
-  make_tag();
-  out <<
-    "bool COMMON_" << d.name() << "::operator<(const COMMON_COMPONENT& x) const\n"
-    "{\n"
-    "  if(this == &x){\n"
-    "    return false;\n"
-    "  }else{\n"
-	 "    return COMMON_" << d.name() << "::compare(x) < 0;\n"
-    "  }\n"
-    "}\n"
-    "/*--------------------------------------------------------------------------*/\n";
-}
-/*--------------------------------------------------------------------------*/
 static void make_common_operator_compare(std::ofstream& out, const Device& d)
 {
   make_tag();
 	out <<
-    "int COMMON_" << d.name() << "::compare(const COMMON_COMPONENT& x) const\n"
+    "int COMMON_" << d.name() << "::compare(const COMMON& x) const\n"
     "{\n"
-    "  assert(this != &x);\n"
-    "  int c = COMMON_COMPONENT::compare(x);\n"
-    "  if(c){\n"
+    "  int c;\n"
+    "  if(this == &x) {\n"
+    "    return 0;\n"
+    "  }else if((c = COMMON_COMPONENT::compare(x))) {\n"
     "    return c;\n"
     "  }else{\n"
     "  }\n";
@@ -503,8 +474,6 @@ void make_cc_common(std::ofstream& out, const Device& d)
   make_common_default_constructor(out, d);
   make_common_copy_constructor(out, d);
   make_common_destructor(out, d);
-  make_common_operator_equal(out, d);
-  make_common_operator_less(out, d);
   make_common_operator_compare(out, d);
   make_common_set_param_by_index(out, d);
   make_common_param_is_printable(out, d);

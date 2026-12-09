@@ -44,9 +44,11 @@ private:
 public:
   explicit COMMON_SWITCH(int c=0) 
     :COMMON_COMPONENT(c), _ic(_UNKNOWN) {}
-  bool operator==(const COMMON_COMPONENT&)const override;
   COMMON_COMPONENT* clone()const override{return new COMMON_SWITCH(*this);}
   std::string name()const override	 {untested(); return "switch";}
+
+//  int compare(const COMMON&)const override;
+//  bool has_less()const override;
 
   bool		param_is_printable(int)const override;
   std::string	param_name(int)const override;
@@ -188,12 +190,6 @@ double const MODEL_SWITCH::_default_vt = 0.;
 double const MODEL_SWITCH::_default_vh = 0.;
 double const MODEL_SWITCH::_default_ron = 1.;
 double const MODEL_SWITCH::_default_roff = 1e12;
-/*--------------------------------------------------------------------------*/
-bool COMMON_SWITCH::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_SWITCH* p = dynamic_cast<const COMMON_SWITCH*>(&x);
-  return p && COMMON_COMPONENT::operator==(x);
-}
 /*--------------------------------------------------------------------------*/
 bool COMMON_SWITCH::param_is_printable(int i)const
 {

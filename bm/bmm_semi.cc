@@ -44,9 +44,7 @@ protected:
   explicit EVAL_BM_SEMI_BASE(int c=0);
   ~EVAL_BM_SEMI_BASE() {}
 protected: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
-  // int	compare(const COMMON_COMPONENT&)const override;
-  bool		operator<(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   bool		has_less()const override { return true;}
   COMMON_COMPONENT* clone()const override = 0;
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
@@ -70,8 +68,7 @@ public:
     :EVAL_BM_SEMI_BASE(c) {}
   ~EVAL_BM_SEMI_CAPACITOR() {}
 private: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
-  // bool	operator<(const COMMON_COMPONENT&)const override;
+  // int	compare(const COMMON&)const override;
   // bool	has_less()const override
   COMMON_COMPONENT* clone()const override{return new EVAL_BM_SEMI_CAPACITOR(*this);}
   void  	expand(const COMPONENT*)override;
@@ -87,8 +84,7 @@ public:
     :EVAL_BM_SEMI_BASE(c) {}
   ~EVAL_BM_SEMI_RESISTOR() {}
 private: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
-  // bool 	operator<(const COMMON_COMPONENT&)const override;
+  // int	compare(const COMMON&)const override;
   // bool	has_less()const override
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_SEMI_RESISTOR(*this);}
   void  	expand(const COMPONENT*)override;
@@ -196,28 +192,14 @@ EVAL_BM_SEMI_BASE::EVAL_BM_SEMI_BASE(const EVAL_BM_SEMI_BASE& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_SEMI_BASE::operator==(const COMMON_COMPONENT& x)const
-{
-  const EVAL_BM_SEMI_BASE* p = dynamic_cast<const EVAL_BM_SEMI_BASE*>(&x);
-  bool rv = p
-    && _length == p->_length
-    && _width == p->_width
-    && _va_lue == p->_va_lue
-    && EVAL_BM_ACTION_BASE::operator==(x);
-  if (rv) {
-  }else{
-  }
-  return rv;
-}
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_SEMI_BASE::operator<(const COMMON_COMPONENT& x)const
+int EVAL_BM_SEMI_BASE::compare(const COMMON& x)const
 {
   if(this == &x){
   }else{
   }
   int c = EVAL_BM_ACTION_BASE::compare(x);
   if(c){
-    return c < 0;
+    return c;
   }else{
   }
   auto p = prechecked_cast<const EVAL_BM_SEMI_BASE*>(&x);
@@ -225,21 +207,21 @@ bool EVAL_BM_SEMI_BASE::operator<(const COMMON_COMPONENT& x)const
   assert(p);
   c = _length.compare(p->_length);
   if(c){
-    return c < 0;
+    return c;
   }else{
   }
   c = _width.compare(p->_width);
   if(c){ untested();
-    return c < 0;
+    return c;
   }else{
   }
   double d = _va_lue - p->_va_lue;
   trace1("va_lue <", d);
   if(d){ untested();
-    return d < 0;
+    return d<0.?-1:1;
   }else{
   }
-  return false;
+  return 0;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_SEMI_BASE::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const
@@ -309,19 +291,6 @@ bool EVAL_BM_SEMI_BASE::parse_params_obsolete_callback(CS& cmd)
     ;
 }
 /*--------------------------------------------------------------------------*/
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_SEMI_CAPACITOR::operator==(const COMMON_COMPONENT& x)const
-{
-  const EVAL_BM_SEMI_CAPACITOR*
-    p = dynamic_cast<const EVAL_BM_SEMI_CAPACITOR*>(&x);
-  bool rv = p
-    && EVAL_BM_SEMI_BASE::operator==(x);
-  if (rv) {
-  }else{
-  }
-  return rv;
-}
-/*--------------------------------------------------------------------------*/
 void EVAL_BM_SEMI_CAPACITOR::expand(const COMPONENT* d)
 {
   EVAL_BM_SEMI_BASE::expand(d);
@@ -356,18 +325,6 @@ void EVAL_BM_SEMI_CAPACITOR::precalc_last(const PARAM_LIST* Scope)
     throw Exception_Precalc(modelname() + ": effective length is negative or zero\n");
   }else{
   }
-}
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_SEMI_RESISTOR::operator==(const COMMON_COMPONENT& x)const
-{
-  const EVAL_BM_SEMI_RESISTOR*
-    p = dynamic_cast<const EVAL_BM_SEMI_RESISTOR*>(&x);
-  bool rv = p
-    && EVAL_BM_SEMI_BASE::operator==(x);
-  if (rv) {
-  }else{
-  }
-  return rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_SEMI_RESISTOR::expand(const COMPONENT* d)

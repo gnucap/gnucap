@@ -44,8 +44,7 @@ public:
   explicit	EVAL_BM_COND(int c=0);
 		~EVAL_BM_COND();
 private: // override virtual
-  bool  operator==(const COMMON_COMPONENT&)const override;
-  bool  operator<(const COMMON_COMPONENT&)const override;
+  int   compare(const COMMON& x)const override;
   bool  has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_COND(*this);}
   void  parse_common_obsolete_callback(CS&) override;
@@ -96,31 +95,14 @@ EVAL_BM_COND::~EVAL_BM_COND()
   }
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_COND::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_COND::compare(const COMMON& x)const
 {
-  const EVAL_BM_COND* p = dynamic_cast<const EVAL_BM_COND*>(&x);
-  bool rv = p
-    && EVAL_BM_BASE::operator==(x);
-
-  for (int i=0; rv && i<sCOUNT; ++i) {
-    if(_func[i] && p->_func[i]){
-      rv = _func[i] == p->_func[i];
-    }else if(_func[i] || p->_func[i]){
-      rv = false;
-    }else{
-      // go on..
-    }
+  if(this == &x){
+    return 0;
+  }else{
   }
-  trace1("COND==", rv);
-
-  return rv;
-}
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_COND::operator<(const COMMON_COMPONENT& x)const
-{
-  int c = EVAL_BM_BASE::compare(x);
-  if(c){
-    return c < 0;
+  if(int c = EVAL_BM_BASE::compare(x)){
+    return c;
   }else{
   }
 
@@ -129,14 +111,11 @@ bool EVAL_BM_COND::operator<(const COMMON_COMPONENT& x)const
 
   for (int i=0; i<sCOUNT; ++i) {
     if(intptr_t c0 = intptr_t(_func[i]) - intptr_t(p->_func[i])) {
-      assert(!(*this==x));
-      return c0 < 0;
+      return c0 < 0?-1:1;
     }else{
     }
   }
-  {
-    return false;
-  }
+  return 0;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_COND::parse_common_obsolete_callback(CS& cmd) //used

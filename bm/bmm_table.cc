@@ -40,7 +40,7 @@ public:
   explicit EVAL_BM_TABLE(int c=0);
   ~EVAL_BM_TABLE() {}
 private: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_TABLE(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
   void  	expand(const COMPONENT*) override;
@@ -97,14 +97,15 @@ EVAL_BM_TABLE::EVAL_BM_TABLE(const EVAL_BM_TABLE& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_TABLE::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_TABLE::compare(const COMMON& x)const
 {
   const EVAL_BM_TABLE* p = dynamic_cast<const EVAL_BM_TABLE*>(&x);
-  bool rv = p && EVAL_BM_ACTION_BASE::operator==(x);
+  bool rv = p && !EVAL_BM_ACTION_BASE::compare(x);
   if (rv) {
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_TABLE::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

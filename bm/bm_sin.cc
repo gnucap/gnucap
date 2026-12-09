@@ -56,7 +56,7 @@ public:
   explicit      EVAL_BM_SIN(int c=0);
 		~EVAL_BM_SIN()		{}
 private: // override vitrual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_SIN(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -100,7 +100,7 @@ EVAL_BM_SIN::EVAL_BM_SIN(const EVAL_BM_SIN& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_SIN::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_SIN::compare(const COMMON& x)const
 {
   const EVAL_BM_SIN* p = dynamic_cast<const EVAL_BM_SIN*>(&x);
   bool rv = p
@@ -112,11 +112,12 @@ bool EVAL_BM_SIN::operator==(const COMMON_COMPONENT& x)const
     && _samples == p->_samples
     && _zero == p->_zero
     && _peak == p->_peak
-    && EVAL_BM_ACTION_BASE::operator==(x);
+    && !EVAL_BM_ACTION_BASE::compare(x);
   if (rv) {
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_SIN::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

@@ -131,12 +131,15 @@ public:
   virtual void  skip_type_tail(CS&)const {}
 
   virtual std::string name()const	= 0;
-  virtual bool  operator==(const COMMON&x)const;
-  virtual bool  operator<(const COMMON&x)const { return compare(x)<0; }
+
+public:
+  bool operator==(const COMMON&x)const{ return !compare(x); }
+  bool operator<(const COMMON&x)const {untested(); return compare(x)<0; }
+  bool operator!=(const COMMON& x)const {return compare(x);}
   virtual int   compare(const COMMON&)const;
   virtual bool  has_less()const {return false;}
 
-  bool operator!=(const COMMON_COMPONENT& x)const {return !(*this == x);}
+public:
   std::string	      modelname()const	{return _modelname;}
   const MODEL_CARD*   model()const	{assert(_model); return _model;}
   bool		      has_model()const	{return _model;}

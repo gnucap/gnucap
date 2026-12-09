@@ -44,9 +44,8 @@ public:
   explicit      EVAL_BM_PWL(int c=0);
 		~EVAL_BM_PWL()		{}
 private: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
-  bool		operator<(const COMMON_COMPONENT&)const override;
-  bool has_less()const override {return false;}
+  int		compare(COMMON const&)const override;
+  bool		has_less()const override {return false;}
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_PWL(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -79,14 +78,7 @@ EVAL_BM_PWL::EVAL_BM_PWL(const EVAL_BM_PWL& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_PWL::operator<(const COMMON_COMPONENT& x) const
-{
-  incomplete();
-  unreachable();
-  return EVAL_BM_ACTION_BASE::operator<(x);
-}
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_PWL::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_PWL::compare(const COMMON& x) const
 {
   const EVAL_BM_PWL* p = dynamic_cast<const EVAL_BM_PWL*>(&x);
   bool rv = p
@@ -94,11 +86,12 @@ bool EVAL_BM_PWL::operator==(const COMMON_COMPONENT& x)const
     && _smooth == p->_smooth
     && _raw_table == p->_raw_table
     && _num_table == p->_num_table
-    && EVAL_BM_ACTION_BASE::operator==(x);
+    && !EVAL_BM_ACTION_BASE::compare(x);
   if (rv) {
   }else{
   }
-  return rv;
+  assert(!has_less()); // incomplete();
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_PWL::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

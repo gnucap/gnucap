@@ -30,7 +30,7 @@ class POOL {
     bool operator()(T const* a, T const* b)const {
       assert(a);
       assert(b);
-      return *a < *b;
+      return a->compare(*b) < 0; // TODO
     }
   };
   std::set<T*, pcompare> _cache;
@@ -50,8 +50,7 @@ public:
     T* prev = nullptr;
     for(auto o : _cache){
       if(prev){
-	assert(*prev < *o);
-	assert(*prev != *o);
+	assert(prev->compare(*o) < 0);
       }else{
 	prev = o;
       }
