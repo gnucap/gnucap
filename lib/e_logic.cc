@@ -28,7 +28,7 @@
 /*--------------------------------------------------------------------------*/
 int COMMON_LOGIC::_count = -1;
 /*--------------------------------------------------------------------------*/
-int COMMON_LOGIC::compare(const COMMON_COMPONENT& x)const
+int COMMON_LOGIC::compare(const COMMON& x)const
 {
   int c;
   if(this == &x) {

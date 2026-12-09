@@ -34,6 +34,7 @@
 // this file
 class COMMON_COMPONENT;
 class COMPONENT;
+typedef COMMON_COMPONENT COMMON; // temporary
 /*--------------------------------------------------------------------------*/
 // external
 class MODEL_CARD;
@@ -130,9 +131,9 @@ public:
   virtual void  skip_type_tail(CS&)const {}
 
   virtual std::string name()const	= 0;
-  virtual bool  operator==(const COMMON_COMPONENT&x)const;
-  virtual bool  operator<(const COMMON_COMPONENT&x)const { return compare(x)<0; }
-  virtual int   compare(const COMMON_COMPONENT&)const;
+  virtual bool  operator==(const COMMON&x)const;
+  virtual bool  operator<(const COMMON&x)const { return compare(x)<0; }
+  virtual int   compare(const COMMON&)const;
   virtual bool  has_less()const {return false;}
 
   bool operator!=(const COMMON_COMPONENT& x)const {return !(*this == x);}
