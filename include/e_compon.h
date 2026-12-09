@@ -54,7 +54,7 @@ enum {CC_STATIC=27342}; // mid-sized arbitrary positive int
 // so it won't be deleted
 /*--------------------------------------------------------------------------*/
 class INTERFACE COMMON_COMPONENT : public CKT_BASE {
-  mutable COMMON_COMPONENT* _next{nullptr};
+  mutable COMMON* _next_common{nullptr};
 protected: // probably obsolete
   std::string	_modelname;
 private:
@@ -67,9 +67,9 @@ public:
   static void unique_common(COMMON_COMPONENT**c);
   static void unlink_common(COMMON_COMPONENT*c);
   bool is_shared()const {return _attach_count > 1;}
-  void attach_next(COMMON_COMPONENT* c) { attach_common(c, &_next); }
-  void detach_next() { detach_common(&_next); }
-  bool has_next()const { return _next; }
+  void attach_next(COMMON* c) { attach_common(c, &_next_common); }
+  void detach_next() { detach_common(&_next_common); }
+  bool has_next()const { return _next_common; }
 private:
   COMMON_COMPONENT& operator=(const COMMON_COMPONENT&)
 			      {unreachable(); return *this;}
@@ -159,8 +159,8 @@ private:
     return const_cast<COMMON_COMPONENT*>(this)->params();
   }
 public:
-  COMMON_COMPONENT const* next_common()const { return _next; }
-  COMMON_COMPONENT* next_common() { return _next; }
+  COMMON const* next_common()const { return _next_common; }
+  COMMON* next_common() { return _next_common; }
 public:
   HS_PARAM const* hsparam()const{
     return const_cast<COMMON_COMPONENT*>(this)->hsparam();

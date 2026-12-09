@@ -46,7 +46,7 @@ COMMON_COMPONENT::COMMON_COMPONENT(const COMMON_COMPONENT& p)
    _model(p._model),
    _attach_count(0)
 {
-  attach_next(p._next);
+  attach_next(p._next_common);
   if(_model){
     _model->inc_refs();
   }else{
@@ -78,7 +78,7 @@ COMMON_COMPONENT::~COMMON_COMPONENT()
   }
   detach_next();
   attach((MODEL_CARD*)nullptr);
-  assert(!_next);
+  assert(!next_common());
 }
 /*--------------------------------------------------------------------------*/
 void COMMON_COMPONENT::attach_common(COMMON_COMPONENT*c, COMMON_COMPONENT**to)
@@ -410,17 +410,17 @@ void COMMON_COMPONENT::precalc_first_chain(PARAM_LIST const* p)
 {
   assert(p);
 
-  if(!_next){
-  }else if(_next->params()){
+  if(!has_next()){
+  }else if(next_common()->params()){
     // depth first.
-    COMMON_COMPONENT* c = _next->mutable_clone();
+    COMMON_COMPONENT* c = next_common()->mutable_clone();
     assert(c);
     try {
       c->precalc_first_chain(p);
       attach_next(c);
-      _next->params()->set_verilog(p->is_verilog());
-      _next->params()->set_try_again(p);
-      p = _next->params();
+      next_common()->params()->set_verilog(p->is_verilog());
+      next_common()->params()->set_try_again(p);
+      p = next_common()->params();
       assert(p);
     }catch (Exception const& e) { untested();
       attach_next(c);
@@ -436,17 +436,17 @@ void COMMON_COMPONENT::precalc_last_chain(PARAM_LIST const* p)
 {
   assert(p);
 
-  if(!_next){
-  }else if(_next->params()){
+  if(!has_next()){
+  }else if(next_common()->params()){
     // depth first.
-    COMMON_COMPONENT* c = _next->mutable_clone();
+    COMMON_COMPONENT* c = next_common()->mutable_clone();
     assert(c);
     try {
       c->precalc_last_chain(p);
       attach_next(c);
-      _next->params()->set_verilog(p->is_verilog());
-      _next->params()->set_try_again(p);
-      p = _next->params();
+      next_common()->params()->set_verilog(p->is_verilog());
+      next_common()->params()->set_try_again(p);
+      p = next_common()->params();
       assert(p);
     }catch (Exception const& e) { untested();
       attach_next(c);
@@ -549,7 +549,7 @@ bool COMMON_COMPONENT::operator==(const COMMON_COMPONENT& x)const
   }
 #endif
   return (_modelname == x._modelname
-	  && _next == x._next
+	  && _next_common == x._next_common
 	  && _model == x._model);
 }
 /*--------------------------------------------------------------------------*/
@@ -560,8 +560,6 @@ int COMMON_COMPONENT::set_param_by_name(std::string Name, std::string Value)
     if(!has_next()) {
       auto n = &HS_PARAM::hs_param;
       attach_next(n);
-      trace1("CC::spbn new hsparam", _next);
-      assert(_next == n);
     }else{
     }
 
