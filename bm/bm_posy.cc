@@ -36,6 +36,26 @@ const bool   _default_abs(false);
 const bool   _default_odd(false);
 const bool   _default_even(false);
 /*--------------------------------------------------------------------------*/
+int compare_(std::vector<std::pair<PARAMETER<double>, PARAMETER<double>>> const& a,
+             std::vector<std::pair<PARAMETER<double>, PARAMETER<double>>> const& b)
+{
+  if(a.size() < b.size()) { untested();
+    return -1;
+  }else if(a.size() > b.size()) { untested();
+    return 1;
+  }else{
+    for(size_t i=0; i<a.size(); ++i){
+      if(int c = a[i].first.compare(b[i].first)){ untested();
+	return c;
+      }else if((c = a[i].second.compare(b[i].second))){ untested();
+	return c;
+      }else{
+      }
+    }
+    return 0;
+  }
+}
+/*--------------------------------------------------------------------------*/
 class EVAL_BM_POSY : public EVAL_BM_ACTION_BASE {
 private:
   PARAMETER<double> _min;
@@ -50,6 +70,7 @@ public:
 		~EVAL_BM_POSY()		{}
 private: // override vitrual
   int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_POSY(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -86,20 +107,29 @@ EVAL_BM_POSY::EVAL_BM_POSY(const EVAL_BM_POSY& p)
 /*--------------------------------------------------------------------------*/
 int EVAL_BM_POSY::compare(const COMMON& x)const
 {
-  const EVAL_BM_POSY* p = dynamic_cast<const EVAL_BM_POSY*>(&x);
-  bool rv = p
-    && _min == p->_min
-    && _max == p->_max
-    && _abs == p->_abs
-    && _odd == p->_odd
-    && _even == p->_even
-    && _table == p->_table
-    && !EVAL_BM_ACTION_BASE::compare(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  assert(!has_less());
-  return !rv;
+
+  const EVAL_BM_POSY* p = prechecked_cast<const EVAL_BM_POSY*>(&x);
+  assert(p);
+  if((c = _min.compare(p->_min))) { untested();
+    return c;
+  }else if((c = _max.compare(p->_max))) { untested();
+    return c;
+  }else if((c = _abs.compare(p->_abs))) { untested();
+    return c;
+  }else if((c = _odd.compare(p->_odd))) {
+    return c;
+  }else if((c = _even.compare(p->_even))) { untested();
+    return c;
+  }else if((c = compare_(_table, p->_table))) { untested();
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_POSY::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

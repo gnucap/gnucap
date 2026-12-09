@@ -57,6 +57,7 @@ public:
 		~EVAL_BM_SIN()		{}
 private: // override vitrual
   int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_SIN(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -102,22 +103,33 @@ EVAL_BM_SIN::EVAL_BM_SIN(const EVAL_BM_SIN& p)
 /*--------------------------------------------------------------------------*/
 int EVAL_BM_SIN::compare(const COMMON& x)const
 {
-  const EVAL_BM_SIN* p = dynamic_cast<const EVAL_BM_SIN*>(&x);
-  bool rv = p
-    && _offset == p->_offset
-    && _amplitude == p->_amplitude
-    && _frequency == p->_frequency
-    && _delay == p->_delay
-    && _damping == p->_damping
-    && _samples == p->_samples
-    && _zero == p->_zero
-    && _peak == p->_peak
-    && !EVAL_BM_ACTION_BASE::compare(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  assert(!has_less());
-  return !rv;
+
+  auto p = prechecked_cast<EVAL_BM_SIN const*>(&x);
+  assert(p);
+  if((c = _offset.compare(p->_offset))) { untested();
+    return c;
+  }else if((c = _amplitude.compare(p->_amplitude))) {
+    return c;
+  }else if((c = _frequency.compare(p->_frequency))) {
+    return c;
+  }else if((c = _delay.compare(p->_delay))) {
+    return c;
+  }else if((c = _damping.compare(p->_damping))) { untested();
+    return c;
+  }else if((c = _samples.compare(p->_samples))) { untested();
+    return c;
+  }else if((c = _zero.compare(p->_zero))) { untested();
+    return c;
+  }else if((c = _peak.compare(p->_peak))) { untested();
+    return c;
+  }else{
+    return false;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_SIN::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

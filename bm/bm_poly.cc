@@ -33,6 +33,24 @@ const double _default_max(BIGBIG);
 const double _default_min(-BIGBIG);
 const bool   _default_abs(false);
 /*--------------------------------------------------------------------------*/
+int compare_(std::vector<PARAMETER<double>> const& a,
+            std::vector<PARAMETER<double>> const& b)
+{
+  if(a.size() < b.size()) {
+    return -1;
+  }else if(a.size() > b.size()) {
+    return 1;
+  }else{
+    for(size_t i=0; i<a.size(); ++i){
+      if(int c = a[i].compare(b[i])){
+	return c;
+      }else{
+      }
+    }
+    return 0;
+  }
+}
+/*--------------------------------------------------------------------------*/
 class EVAL_BM_POLY : public EVAL_BM_ACTION_BASE {
 private:
   PARAMETER<double> _min;
@@ -45,6 +63,7 @@ public:
 		~EVAL_BM_POLY()		{}
 private: // override vitrual
   int		compare(const COMMON&)const override;
+  bool		has_less()const override { return true;}
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_POLY(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -77,18 +96,25 @@ EVAL_BM_POLY::EVAL_BM_POLY(const EVAL_BM_POLY& p)
 /*--------------------------------------------------------------------------*/
 int EVAL_BM_POLY::compare(const COMMON& x)const
 {
-  const EVAL_BM_POLY* p = dynamic_cast<const EVAL_BM_POLY*>(&x);
-  bool rv = p
-    && _min == p->_min
-    && _max == p->_max
-    && _abs == p->_abs
-    && _c == p->_c
-    && !EVAL_BM_ACTION_BASE::compare(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  assert(!has_less());
-  return !rv;
+
+  const EVAL_BM_POLY* p = prechecked_cast<const EVAL_BM_POLY*>(&x);
+  assert(p);
+  if((c = _min.compare(p->_min))) {untested();
+    return c;
+  }else if((c = _max.compare(p->_max))) {untested();
+    return c;
+  }else if((c = _abs.compare(p->_abs))) {
+    return c;
+  }else if((c = compare_(_c, p->_c))) {
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_POLY::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

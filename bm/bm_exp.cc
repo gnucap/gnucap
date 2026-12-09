@@ -53,6 +53,7 @@ public:
 		~EVAL_BM_EXP()		{}
 private: // override vitrual
   int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_EXP(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -94,21 +95,31 @@ EVAL_BM_EXP::EVAL_BM_EXP(const EVAL_BM_EXP& p)
 /*--------------------------------------------------------------------------*/
 int EVAL_BM_EXP::compare(const COMMON& x)const
 {
-  const EVAL_BM_EXP* p = dynamic_cast<const EVAL_BM_EXP*>(&x);
-  bool rv = p
-    && _iv== p->_iv
-    && _pv== p->_pv
-    && _td1== p->_td1
-    && _tau1== p->_tau1
-    && _td2== p->_td2
-    && _tau2== p->_tau2
-    && _period== p->_period
-    && !EVAL_BM_ACTION_BASE::compare(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  assert(!has_less());
-  return !rv;
+
+  const EVAL_BM_EXP* p = prechecked_cast<const EVAL_BM_EXP*>(&x);
+  assert(p);
+  if((c = _iv.compare(p->_iv))) { untested();
+    return c;
+  }else if((c = _pv.compare(p->_pv))) { untested();
+    return c;
+  }else if((c = _td1.compare(p->_td1))) {
+    return c;
+  }else if((c = _tau1.compare(p->_tau1))) { untested();
+    return c;
+  }else if((c = _td2.compare(p->_td2))) { untested();
+    return c;
+  }else if((c = _tau2.compare(p->_tau2))) { untested();
+    return c;
+  }else if((c = _period.compare(p->_period))) { untested();
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_EXP::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

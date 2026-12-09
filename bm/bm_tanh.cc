@@ -42,6 +42,7 @@ public:
 		~EVAL_BM_TANH()		{}
 private: // override virtual
   int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_TANH(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -70,16 +71,21 @@ EVAL_BM_TANH::EVAL_BM_TANH(const EVAL_BM_TANH& p)
 /*--------------------------------------------------------------------------*/
 int EVAL_BM_TANH::compare(const COMMON& x)const
 {
-  const EVAL_BM_TANH* p = dynamic_cast<const EVAL_BM_TANH*>(&x);
-  bool rv = p
-    && _gain == p->_gain
-    && _limit == p->_limit
-    && !EVAL_BM_ACTION_BASE::compare(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  assert(!has_less());
-  return !rv;
+
+  EVAL_BM_TANH const* p = prechecked_cast<EVAL_BM_TANH const*>(&x);
+  assert(p);
+  if((c = _gain.compare( p->_gain))) {
+    return c;
+  }else if((c = _limit.compare( p->_limit))) { untested();
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_TANH::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

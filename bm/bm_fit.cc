@@ -36,6 +36,26 @@ const double _default_above (NOT_INPUT);
 const double _default_delta (NOT_INPUT);
 const int    _default_smooth(0);
 /*--------------------------------------------------------------------------*/
+int compare_(std::vector<std::pair<PARAMETER<double>, PARAMETER<double>>> const& a,
+             std::vector<std::pair<PARAMETER<double>, PARAMETER<double>>> const& b)
+{
+  if(a.size() < b.size()) {
+    return -1;
+  }else if(a.size() > b.size()) {
+    return 1;
+  }else{
+    for(size_t i=0; i<a.size(); ++i){
+      if(int c = a[i].first.compare(b[i].first)){
+	return c;
+      }else if((c = a[i].second.compare(b[i].second))){ untested();
+	return c;
+      }else{
+      }
+    }
+    return 0;
+  }
+}
+/*--------------------------------------------------------------------------*/
 class EVAL_BM_FIT : public EVAL_BM_ACTION_BASE {
 private:
   PARAMETER<int>    _order;
@@ -51,6 +71,7 @@ public:
 		~EVAL_BM_FIT();
 private: // override virtual
   int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_FIT(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -94,20 +115,29 @@ EVAL_BM_FIT::~EVAL_BM_FIT()
 /*--------------------------------------------------------------------------*/
 int EVAL_BM_FIT::compare(const COMMON& x) const
 {
-  const EVAL_BM_FIT* p = dynamic_cast<const EVAL_BM_FIT*>(&x);
-  bool rv = p
-    && _order == p->_order
-    && _below == p->_below
-    && _above == p->_above
-    && _delta == p->_delta
-    && _smooth == p->_smooth
-    && _table == p->_table
-    && !EVAL_BM_ACTION_BASE::compare(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  assert(!has_less());
-  return !rv;
+
+  const EVAL_BM_FIT* p = prechecked_cast<const EVAL_BM_FIT*>(&x);
+  assert(p);
+  if((c = _order.compare(p->_order))) {untested();
+    return c;
+  }else if((c = _below.compare(p->_below))) {
+    return c;
+  }else if((c = _above.compare(p->_above))) {
+    return c;
+  }else if((c = _delta.compare(p->_delta))) {untested();
+    return c;
+  }else if((c = _smooth.compare(p->_smooth))) {untested();
+    return c;
+  }else if((c = compare_(_table, p->_table))) {
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_FIT::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

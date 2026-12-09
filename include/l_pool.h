@@ -65,7 +65,7 @@ public:
     }else if(size() <=  32){
     }else if(size() <=  64){
       // d_coil.ports1.ckt
-    }else if(size() <= 128){ untested();
+    }else if(size() <= 128){
     }else if(size() <= 256){ untested();
     }else if(size() <= 512){ untested();
     }else if(size() <=1024){ untested();

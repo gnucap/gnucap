@@ -38,6 +38,7 @@ public:
 		~EVAL_BM_COMPLEX()	{}
 private: // override virtual
   int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_COMPLEX(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
   void		tr_eval(ELEMENT*)const override;
@@ -62,15 +63,21 @@ EVAL_BM_COMPLEX::EVAL_BM_COMPLEX(const EVAL_BM_COMPLEX& p)
 /*--------------------------------------------------------------------------*/
 int EVAL_BM_COMPLEX::compare(const COMMON& x) const
 {
-  const EVAL_BM_COMPLEX* p = dynamic_cast<const EVAL_BM_COMPLEX*>(&x);
-  bool rv = p
-    && _value == p->_value
-    && !EVAL_BM_ACTION_BASE::compare(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  assert(!has_less());
-  return !rv;
+
+  const EVAL_BM_COMPLEX* p = prechecked_cast<const EVAL_BM_COMPLEX*>(&x);
+  assert(p);
+  if(double d = _value.real() - p->_value.real()) { untested();
+    return d>0?1:-1;
+  }else if((d = _value.imag() - p->_value.imag())) { untested();
+    return d>0?1:-1;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_COMPLEX::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const
