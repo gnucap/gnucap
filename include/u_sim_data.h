@@ -40,38 +40,38 @@ class CKT_BASE;
 enum TRI_STATE {tsNO=0, tsYES=1, tsBAD=-1};
 /*--------------------------------------------------------------------------*/
 struct INTERFACE SIM_DATA {
-  double _time0;	/* time now */
-  double _freq;		/* AC frequency to analyze at (Hertz) */
-  double _damp;		/* Newton-Raphson damping coefficient actual */
-  double _dtmin;	/* min internal step size */
-  bool   _bypass_ok;	/* flag: ok to bypass model evaluation */
-  bool	_fulldamp; 	/* flag: big iter. jump. use full (min) damp */
-  double _last_time;	/* time at which "volts" is valid */
-  bool _freezetime;	/* flag: don't advance stored time */
+  double _time0{0.};	/* time now */
+  double _freq{0.};	/* AC frequency to analyze at (Hertz) */
+  double _damp{0.};	/* Newton-Raphson damping coefficient actual */
+  double _dtmin{0.};	/* min internal step size */
+  bool _bypass_ok{true};/* flag: ok to bypass model evaluation */
+  bool _fulldamp{false};/* flag: big iter. jump. use full (min) damp */
+  double _last_time{0.};/* time at which "volts" is valid */
+  bool _freezetime{false};/* flag: don't advance stored time */
   int _iter[iCOUNT];
-  int _user_nodes;
-  int _subckt_nodes;
-  int _model_nodes;
-  int _total_nodes;
-  COMPLEX _jomega;	/* AC frequency to analyze at (radians) */
-  bool _limiting;	/* flag: node limiting */
-  double _vmax;
-  double _vmin;
-  bool _uic;		/* flag: use initial conditions (spice-like) */
-  TRI_STATE _inc_mode;	/* flag: make incremental changes (3 state) */
-  SIM_MODE _mode;	/* simulation type (AC, DC, ...) */
-  SIM_PHASE _phase;	/* phase of simulation (iter, init-dc,) */
-  int	*_nm;		/* node map (external to internal)	*/
-  double *_i;		/* dc-tran current (i) vector		*/
-  double *_v0;		/* dc-tran voltage, new			*/
-  double *_vt1;		/* dc-tran voltage, 1 time ago		*/
+  int _user_nodes{0};
+  int _subckt_nodes{0};
+  int _model_nodes{0};
+  int _total_nodes{0};
+  COMPLEX _jomega{0.,0,};/* AC frequency to analyze at (radians) */
+  bool _limiting{true};	/* flag: node limiting */
+  double _vmax{0};
+  double _vmin{0};
+  bool _uic{false};	/* flag: use initial conditions (spice-like) */
+  TRI_STATE _inc_mode{tsNO};	/* flag: make incremental changes (3 state) */
+  SIM_MODE _mode{s_NONE};	/* simulation type (AC, DC, ...) */
+  SIM_PHASE _phase{p_NONE};	/* phase of simulation (iter, init-dc,) */
+  int	*_nm{nullptr};	/* node map (external to internal)	*/
+  double *_i{nullptr};	/* dc-tran current (i) vector		*/
+  double *_v0{nullptr};	/* dc-tran voltage, new			*/
+  double *_vt1{nullptr};/* dc-tran voltage, 1 time ago		*/
 			/*  used to restore after rejected step	*/
-  COMPLEX *_ac;		/* ac right side			*/
-  COMPLEX *_noise;	/* noise vector				*/
+  COMPLEX *_ac{nullptr};/* ac right side			*/
+  COMPLEX *_noise{nullptr};/* noise vector			*/
 private:
-  bool _nstat;		/* indicate status, use _vdc?		*/
+  bool _nstat{false};	/* indicate status, use _vdc?		*/
 public:
-  double *_vdc;		/* saved dc voltages			*/
+  double *_vdc{nullptr};/* saved dc voltages			*/
   BSMATRIX<double> _aa;	/* raw matrix for DC & tran */
   BSMATRIX<double>& _lu;/* alias used in modelgen models */
   BSMATRIX<COMPLEX> _acx;/* raw & decomposed matrix for AC */
@@ -82,9 +82,9 @@ public:
   std::deque<CARD*>  _evalq1; /* evaluate queues -- alternate between */
   std::deque<CARD*>  _evalq2; /* build one while other is processed */
   std::deque<CARD*>  _late_evalq; /* eval after everything else */
-  std::deque<CARD*>* _evalq;   /* pointer to evalq to process */
-  std::deque<CARD*>* _evalq_uc;/* pointer to evalq under construction */
-  WAVE *_waves;		/* storage for waveforms "store" command*/
+  std::deque<CARD*>* _evalq{nullptr};/* pointer to evalq to process */
+  std::deque<CARD*>* _evalq_uc{nullptr};/* pointer to evalq under construction */
+  WAVE *_waves{nullptr};      /* storage for waveforms "store" command*/
   SIM_MODE _has_op;
   SIM_DATA();
   ~SIM_DATA();

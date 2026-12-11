@@ -32,35 +32,7 @@
 #include "c_comand.h"
 /*--------------------------------------------------------------------------*/
 SIM_DATA::SIM_DATA()
-  :_time0(0.),
-   _freq(0.),
-   _damp(0.),
-   _dtmin(0.),
-   _bypass_ok(true),
-   _fulldamp(false),
-   _last_time(0.),
-   _freezetime(false),
-   _user_nodes(0),
-   _subckt_nodes(0),
-   _model_nodes(0),
-   _total_nodes(0),
-   _jomega(0.,0.),
-   _limiting(true),
-   _vmax(0.),
-   _vmin(0.),
-   _uic(false),
-   _inc_mode(tsNO),
-   _mode(s_NONE),
-   _phase(p_NONE),
-   _nm(nullptr),
-   _i(nullptr),
-   _v0(nullptr),
-   _vt1(nullptr),
-   _ac(nullptr),
-   _noise(nullptr),
-   _nstat(false),
-   _vdc(nullptr),
-   _aa(),
+  :_aa(),
    _lu(_aa), // alias.
    _acx(),
    _eq(),
@@ -69,9 +41,6 @@ SIM_DATA::SIM_DATA()
    _evalq1(),
    _evalq2(),
    _late_evalq(),
-   _evalq(nullptr),
-   _evalq_uc(nullptr),
-   _waves(nullptr),
    _has_op(s_NONE)
 {
   _evalq = &_evalq1;
