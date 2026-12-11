@@ -45,6 +45,8 @@ const PROBELIST& SIM::printlist()const
 }
 const PROBELIST& SIM::storelist()const
 {
+  assert(_probe_lists);
+  assert(_probe_lists->store);
   return _probe_lists->store[_sim->_mode];
 }
 /*--------------------------------------------------------------------------*/

@@ -34,7 +34,10 @@ public:
   explicit CMD_MARK() : SIM_DATA() {}
   CARD* clone()const override {return new CMD_MARK(*this);}
   void do_it(CS&, CARD_LIST*)override {itested();
-    _sim->_freezetime = true;
+    if(_sim){
+      _sim->_freezetime = true;
+    }else{
+    }
   }
 } p6;
 DISPATCHER<CMD>::INSTALL d6(&command_dispatcher, "mark|freeze", &p6);
@@ -46,7 +49,10 @@ public:
   CARD* clone()const override {return new CMD_UNMARK(*this);}
 public:
   void do_it(CS&, CARD_LIST*)override {
-    _sim->_freezetime = false;
+    if(_sim){
+      _sim->_freezetime = false;
+    }else{
+    }
   }
 } p7;
 DISPATCHER<CMD>::INSTALL d7(&command_dispatcher, "unmark|unfreeze", &p7);

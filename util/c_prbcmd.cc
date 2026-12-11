@@ -47,7 +47,7 @@ void do_probe(CS& cmd, PROBELIST *probes, CARD_LIST *scope)
 
   if(CKT_BASE::_sim){
     CKT_BASE::_sim->set_command_none();
-  }else{ untested();
+  }else{
   }
   enum {aADD, aDELETE, aNEW} action;
   SIM_MODE simtype = s_NONE;

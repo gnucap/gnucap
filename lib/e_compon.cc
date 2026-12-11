@@ -530,7 +530,7 @@ COMPONENT::COMPONENT(const COMPONENT& p)
 {
   if (_sim) {
     _sim->uninit();
-  }else{untested();
+  }else{
   }
   attach_common(p._common);
   assert(_common == p._common);
@@ -1156,6 +1156,7 @@ bool COMPONENT::use_obsolete_callback_print()const
  */
 double COMPONENT::volts_limited(const node_t & n1, const node_t & n2)
 {
+  assert(_sim);
   bool limiting = false;
 
   double v1 = n1.v0();

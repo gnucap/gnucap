@@ -29,7 +29,10 @@
 /*--------------------------------------------------------------------------*/
 void SIM::command_base(CS& cmd)
 {  
-  assert(_sim);
+  if(_sim == this){
+  }else{
+    // .control
+  }
   assert(_scope);
   if (_scope == &CARD_LIST::card_list) {
   }else{untested();

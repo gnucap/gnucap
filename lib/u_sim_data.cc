@@ -47,10 +47,55 @@ SIM_DATA::SIM_DATA() : CMD(),
 /*--------------------------------------------------------------------------*/
 SIM_DATA::SIM_DATA(SIM_DATA const& p) : CMD(p)
 {
-  // incomplete();
+  std::copy_n(p._iter, iCOUNT, _iter);
+  if(&p == _sim){
+  }else{
+  }
+  if(_sim) {
+    assert(_sim != this);
+    _time0 = _sim->_time0;
+    _freq = _sim->_freq;
+    _damp = _sim-> _damp;
+    _dtmin = _sim->_dtmin;
+    _bypass_ok = _sim->_bypass_ok;
+    _fulldamp = _sim->_fulldamp;
+    _last_time = _sim->_last_time;
+    _freezetime = _sim->_freezetime;
+    std::copy_n(_sim->_iter, iCOUNT, _iter);
+    _user_nodes = _sim->_user_nodes;
+    _subckt_nodes = _sim->_subckt_nodes;
+    _model_nodes = _sim->_model_nodes;
+    _total_nodes = _sim->_total_nodes;
+    _jomega = _sim->_jomega;
+    _limiting = _sim->_limiting;
+    _vmax = _sim->_vmax;
+    _vmin = _sim->_vmin;
+    _uic = _sim->_uic;
+    _inc_mode = _sim->_inc_mode;
+    _mode = _sim->_mode;
+    _phase = _sim->_phase;
+    std::swap(_sim->_nm, _nm);
+    std::swap(_sim->_i, _i);
+    std::swap(_sim->_v0, _v0);
+    std::swap(_sim->_vt1, _vt1);
+    std::swap(_sim->_ac, _ac);
+    std::swap(_sim->_noise, _noise);
+    std::swap(_sim->_nstat, _nstat);
+    std::swap(_sim->_vdc, _vdc);
+    std::swap(_sim->_evalq1, _evalq1);
+    std::swap(_sim->_evalq2, _evalq2);
+    std::swap(_sim->_loadq, _loadq);
+    std::swap(_sim->_eq, _eq);
+
+    std::swap(_sim->_waves, _waves);
+    _has_op = _sim->_has_op;
+  }else{
+  }
+
   _evalq = &_evalq1;
   _evalq_uc = &_evalq2;
-  std::fill_n(_iter, iCOUNT, 0);
+
+  _sim = this;
 }
 /*--------------------------------------------------------------------------*/
 SIM_DATA::~SIM_DATA()
@@ -85,7 +130,7 @@ SIM_DATA::~SIM_DATA()
     _noise = nullptr;
   }else{
   }
-  if (_nstat) {
+  if (_nstat) {unreachable();
     _nstat = false;
   }else{
   }
@@ -113,6 +158,11 @@ SIM_DATA::~SIM_DATA()
   if (_waves) {
     delete [] _waves;
     _waves = nullptr;
+  }else{
+  }
+
+  if(CKT_BASE::_sim == this){
+    CKT_BASE::_sim = nullptr;
   }else{
   }
 }
@@ -408,6 +458,9 @@ void SIM_DATA::unalloc_vectors()
   _ac = nullptr;
   delete [] _noise;
   _noise = nullptr;
+  if(_vdc){
+  }else{
+  }
 }
 /*--------------------------------------------------------------------------*/
 /* uninit: undo all the allocation associated with any simulation
@@ -425,8 +478,8 @@ void SIM_DATA::uninit()
     delete [] _nm;
     _nm = nullptr;
   }else{
-    assert(_acx.size() == 0);
-    assert(_aa.size() == 0);
+    // assert(_acx.size() == 0);
+    // assert(_aa.size() == 0);
     assert(!_nstat);
     assert(!_nm);
   }

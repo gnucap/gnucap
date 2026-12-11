@@ -73,7 +73,7 @@ public:
 
     if(_sim){
       print_status();
-    }else{ untested();
+    }else{
       IO::mstdout << "no status available\n";
     }
   }
