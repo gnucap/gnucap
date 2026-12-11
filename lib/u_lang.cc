@@ -133,7 +133,7 @@ void LANGUAGE::new__instance(CS& cmd, BASE_SUBCKT* Owner, CARD_LIST* Scope)
 	cmd.warn(bDANGER, type + ": incomplete prototype");
       }
     }else{
-      cmd.warn(bDANGER, type + ": no match");
+      cmd.warn(bDANGER, type + ": no match in " + name() + " language");
     }
   }
 }

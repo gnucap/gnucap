@@ -59,4 +59,4 @@ op ;
 //'.print tran v(nodes) l(nodes) 
 //'.tran 0 10 .05 
 .end 
-^ ? .end: no match
+^ ? .end: no match in verilog language

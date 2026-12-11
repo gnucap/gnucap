@@ -1,5 +1,5 @@
 X1 1 2 crash 
-   ^ ? 1: no match
+   ^ ? 1: no match in spectre language
 // duplicate label error 
 subckt crash ()
 ends crash

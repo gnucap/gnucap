@@ -11,4 +11,4 @@ X2 ( n1 2 )  foo
 V1 ( n1 0 )  DC  1.
 .op 
 .fanout 
- ^ ? fanout: no match
+ ^ ? fanout: no match in spice language

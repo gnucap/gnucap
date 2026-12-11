@@ -5,9 +5,9 @@ R4 ( 2 0 )  1.
 R5 ( 1 3 )  1.
 C6 ( 3 0 )  0.1
 .fanout 
- ^ ? fanout: no match
+ ^ ? fanout: no match in spice language
 .fanout 2 
- ^ ? fanout: no match
+ ^ ? fanout: no match in spice language
 #Time       iter(0)    v(1)       v(2)       v(3)       i(L3)      i(R4)      control(0)
  0.         3.         0.         0.         0.         0.         0.         1.        
  100.u      4.         1.         975.61u    999.u      999.02u    975.61u    9.        
