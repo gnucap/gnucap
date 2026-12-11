@@ -1183,8 +1183,11 @@ public:
 } p88;
 DISPATCHER<CMD>::INSTALL d88(&command_dispatcher, ".endc", &p88);
 /*--------------------------------------------------------------------------*/
-class CMD_CONTROL : public CMD {
+class CMD_CONTROL : public SIM_DATA {
 public:
+  explicit CMD_CONTROL() : SIM_DATA() {}
+  explicit CMD_CONTROL(CMD_CONTROL const& p) : SIM_DATA(p) {}
+  CARD* clone()const override {return new CMD_CONTROL(*this);}
   void do_it(CS&, CARD_LIST* Scope)override {
     if (OPT::language == &lang_spice) {
       command("options lang=acs", Scope);

@@ -28,15 +28,22 @@
 /*--------------------------------------------------------------------------*/
 namespace {
 /*--------------------------------------------------------------------------*/
-class CMD_MARK : public CMD {
+class CMD_MARK : public SIM_DATA {
+  explicit CMD_MARK(CMD_MARK const& c) : SIM_DATA(c) {}
 public:
+  explicit CMD_MARK() : SIM_DATA() {}
+  CARD* clone()const override {return new CMD_MARK(*this);}
   void do_it(CS&, CARD_LIST*)override {itested();
     _sim->_freezetime = true;
   }
 } p6;
 DISPATCHER<CMD>::INSTALL d6(&command_dispatcher, "mark|freeze", &p6);
 /*--------------------------------------------------------------------------*/
-class CMD_UNMARK : public CMD {
+class CMD_UNMARK : public SIM_DATA {
+  explicit CMD_UNMARK(CMD_UNMARK const& c) : SIM_DATA(c) {}
+public:
+  explicit CMD_UNMARK() : SIM_DATA() {}
+  CARD* clone()const override {return new CMD_UNMARK(*this);}
 public:
   void do_it(CS&, CARD_LIST*)override {
     _sim->_freezetime = false;

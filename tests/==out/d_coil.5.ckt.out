@@ -26,7 +26,9 @@ rspice ( 4 0 )  1.G
 G1 ( 5 0 3 0 )  1.
 Rg ( 5 0 )  1.
 .op 
+.print ac vm(2) vm(3) vm(4) vm(5) vp(2) vp(3) vp(4) vp(5) 
 .ac dec 1 .1 1 
+.print tran v(2) v(3) v(4) v(5) 
 .tran 1 10 0 
 Gnucap   System status
 iterations: op=3, dc=0, tran=107, fourier=0, total=148

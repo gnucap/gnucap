@@ -21,5 +21,8 @@ R4 ( 3 0 )  1.
 r5 ( 3 4 )  1.
 r6 ( 4 0 )  1.
 .ends zzz
+.print op v(nodes) 
 .op 
+.print op + v(r1.x1) v(r?.x1) v(r2.x?) 
 .op 
+.print 

@@ -27,6 +27,7 @@
 #include "u_sim_data.h"
 #include "c_comand.h"
 #include "u_prblst.h"
+#include "u_sim_data.h"
 #include "globals.h"
 #ifdef TRACE_UNTESTED
 #include "e_cardlist.h" // not actually used.
@@ -44,7 +45,10 @@ void do_probe(CS& cmd, PROBELIST *probes, CARD_LIST *scope)
   }
 #endif
 
-  CKT_BASE::_sim->set_command_none();
+  if(CKT_BASE::_sim){
+    CKT_BASE::_sim->set_command_none();
+  }else{ untested();
+  }
   enum {aADD, aDELETE, aNEW} action;
   SIM_MODE simtype = s_NONE;
 
@@ -86,6 +90,7 @@ void do_probe(CS& cmd, PROBELIST *probes, CARD_LIST *scope)
     }else if (cmd.umatch("clear ")) {itested();/* clear */
       probes[simtype].clear();
     }else{					/* add/remove */
+      assert(CKT_BASE::_sim);
       CKT_BASE::_sim->init(scope);
       if (cmd.match1('-')) {itested();		/* setup cases like: */
 	action = aDELETE;			/* .probe ac + ....  */
@@ -119,8 +124,12 @@ void do_probe(CS& cmd, PROBELIST *probes, CARD_LIST *scope)
   }
 }
 /*--------------------------------------------------------------------------*/
-class CMD_STORE : public CMD {
+class CMD_STORE : public SIM_DATA {
 public:
+  explicit CMD_STORE() : SIM_DATA() {}
+  explicit CMD_STORE(CMD_STORE const& p) : SIM_DATA(p) {}
+  CARD* clone()const override {return new CMD_STORE(*this);}
+
   void do_it(CS& cmd, CARD_LIST* Scope)override {
     assert(Scope);
 #ifdef TRACE_UNTESTED
@@ -135,8 +144,12 @@ public:
 } p0;
 DISPATCHER<CMD>::INSTALL d0(&command_dispatcher, "store|`store", &p0);
 /*--------------------------------------------------------------------------*/
-class CMD_ALARM : public CMD {
+class CMD_ALARM : public SIM_DATA {
 public:
+  explicit CMD_ALARM() : SIM_DATA() {}
+  explicit CMD_ALARM(CMD_ALARM const& p) : SIM_DATA(p) {}
+  CARD* clone()const override {return new CMD_ALARM(*this);}
+
   void do_it(CS& cmd, CARD_LIST* Scope)override {
     assert(Scope);
 #ifdef TRACE_UNTESTED
@@ -151,8 +164,12 @@ public:
 } p1;
 DISPATCHER<CMD>::INSTALL d1(&command_dispatcher, "alarm|`alarm", &p1);
 /*--------------------------------------------------------------------------*/
-class CMD_PLOT : public CMD {
+class CMD_PLOT : public SIM_DATA {
 public:
+  explicit CMD_PLOT() : SIM_DATA() {}
+  explicit CMD_PLOT(CMD_PLOT const& p) : SIM_DATA(p) {}
+  CARD* clone()const override {return new CMD_PLOT(*this);}
+
   void do_it(CS& cmd, CARD_LIST* Scope)override {
     assert(Scope);
 #ifdef TRACE_UNTESTED
@@ -168,8 +185,12 @@ public:
 } p2;
 DISPATCHER<CMD>::INSTALL d2(&command_dispatcher, "iplot|plot|`iplot|`plot", &p2);
 /*--------------------------------------------------------------------------*/
-class CMD_PRINT : public CMD {
+class CMD_PRINT : public SIM_DATA {
 public:
+  explicit CMD_PRINT() : SIM_DATA() {}
+  explicit CMD_PRINT(CMD_PRINT const& p) : SIM_DATA(p) {}
+  CARD* clone()const override { return new CMD_PRINT(*this);}
+
   void do_it(CS& cmd, CARD_LIST* Scope)override {
     assert(Scope);
 #ifdef TRACE_UNTESTED

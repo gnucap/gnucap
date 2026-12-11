@@ -27,20 +27,30 @@
 V1 ( 1 0 )  0.001
 R1 ( 1 2 )  10.
 R2 ( 2 0 )  100.
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
 >>>>>.unfault 
 >>>>>.list 
 V1 ( 1 0 )  DC  1.
 R1 ( 1 2 )  1.
 R2 ( 2 0 )  10.
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
 >>>>>.op 
 #           v(1)       v(2)      
