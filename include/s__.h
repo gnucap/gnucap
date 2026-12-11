@@ -25,7 +25,7 @@
 #ifndef S___H
 #define S___H
 #include "u_opt.h"
-#include "c_comand.h"
+#include "u_sim_data.h"
 /*--------------------------------------------------------------------------*/
 class CARD;
 class CARD_LIST;
@@ -34,7 +34,7 @@ class PROBELIST;
 class COMPONENT;
 class WAVE;
 /*--------------------------------------------------------------------------*/
-class SIM : public CMD {
+class SIM : public SIM_DATA {
   /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */ 
 protected:
   enum TRACE { // how much diagnostics to show
@@ -69,8 +69,8 @@ private:
   virtual bool	is_step_event()const {return false;}
 
 protected:
-  explicit SIM(const SIM&s): CMD(s), _scope(nullptr) {}
-  explicit SIM(): CMD(),_scope(nullptr) {}
+  explicit SIM(const SIM&s) : SIM_DATA(s), _scope(nullptr) {}
+  explicit SIM() : SIM_DATA(), _scope(nullptr) {}
 public:
   ~SIM();
   /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */ 

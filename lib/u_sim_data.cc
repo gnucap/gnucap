@@ -31,10 +31,7 @@
 #include "e_usernode.h"
 #include "c_comand.h"
 /*--------------------------------------------------------------------------*/
-SIM_DATA::SIM_DATA()
-  :_aa(),
-   _lu(_aa), // alias.
-   _acx(),
+SIM_DATA::SIM_DATA() : CMD(),
    _eq(),
    _loadq(),
    _acceptq(),
@@ -43,6 +40,14 @@ SIM_DATA::SIM_DATA()
    _late_evalq(),
    _has_op(s_NONE)
 {
+  _evalq = &_evalq1;
+  _evalq_uc = &_evalq2;
+  std::fill_n(_iter, iCOUNT, 0);
+}
+/*--------------------------------------------------------------------------*/
+SIM_DATA::SIM_DATA(SIM_DATA const& p) : CMD(p)
+{
+  // incomplete();
   _evalq = &_evalq1;
   _evalq_uc = &_evalq2;
   std::fill_n(_iter, iCOUNT, 0);
@@ -80,7 +85,7 @@ SIM_DATA::~SIM_DATA()
     _noise = nullptr;
   }else{
   }
-  if (_nstat) {unreachable();
+  if (_nstat) {
     _nstat = false;
   }else{
   }
@@ -269,6 +274,7 @@ static void map_user_nodes(CARD_LIST* scope)
  */
 void SIM_DATA::init(CARD_LIST* scope)
 {
+  CKT_BASE::_sim = this;
   assert(OPT::connect_rules);
   assert(scope);
   if (scope == &CARD_LIST::card_list) {
@@ -426,6 +432,10 @@ void SIM_DATA::uninit()
   }
   _has_op = s_NONE;
 }
+/*--------------------------------------------------------------------------*/
+BSMATRIX<double> SIM_DATA::_aa;
+BSMATRIX<double>& SIM_DATA::_lu(SIM_DATA::_aa);
+BSMATRIX<COMPLEX> SIM_DATA::_acx;
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 // vim:ts=8:sw=2:noet:

@@ -29,6 +29,7 @@
 #include "u_event.h"
 #include "u_opt.h"
 #include "m_matrix_solver.h"
+#include "c_comand.h"
 /*--------------------------------------------------------------------------*/
 // external
 class WAVE;
@@ -39,7 +40,8 @@ class CKT_BASE;
 /*--------------------------------------------------------------------------*/
 enum TRI_STATE {tsNO=0, tsYES=1, tsBAD=-1};
 /*--------------------------------------------------------------------------*/
-struct INTERFACE SIM_DATA {
+class INTERFACE SIM_DATA : public CMD {
+public:
   double _time0{0.};	/* time now */
   double _freq{0.};	/* AC frequency to analyze at (Hertz) */
   double _damp{0.};	/* Newton-Raphson damping coefficient actual */
@@ -72,9 +74,9 @@ private:
   bool _nstat{false};	/* indicate status, use _vdc?		*/
 public:
   double *_vdc{nullptr};/* saved dc voltages			*/
-  BSMATRIX<double> _aa;	/* raw matrix for DC & tran */
-  BSMATRIX<double>& _lu;/* alias used in modelgen models */
-  BSMATRIX<COMPLEX> _acx;/* raw & decomposed matrix for AC */
+  static BSMATRIX<double> _aa;	/* raw matrix for DC & tran */
+  static BSMATRIX<double>& _lu;/* alias used in modelgen models */
+  static BSMATRIX<COMPLEX> _acx;/* raw & decomposed matrix for AC */
   EVENT_QUEUE _eq;
   std::deque<CARD*> _explast_q;
   std::deque<CARD*> _loadq;
@@ -87,9 +89,11 @@ public:
   WAVE *_waves{nullptr};      /* storage for waveforms "store" command*/
   SIM_MODE _has_op;
   SIM_DATA();
+  explicit SIM_DATA(SIM_DATA const&);
   ~SIM_DATA();
 private:
-  void expand_last();
+  void do_it(CS&, CARD_LIST*)override {unreachable();}
+  void expand_last()override;
 public:
   bool is_first_expand() {return !_nstat;}
   void alloc_hold_vectors(CARD_LIST* scope); /* s__init.cc */
