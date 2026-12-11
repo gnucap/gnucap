@@ -24,7 +24,6 @@
 //testing=script 2007.07.13
 #ifndef E_CARD_H
 #define E_CARD_H
-#include "u_sim_data.h"
 #include "e_base.h"
 #include "e_common.h"
 /*--------------------------------------------------------------------------*/
@@ -96,11 +95,7 @@ public:	// dc-tran
   virtual void	 tr_advance()		{}
   virtual void	 tr_advance_recursive()	{incomplete();}
   virtual void	 tr_regress()		{}
-  virtual bool	 tr_needs_advance()const {
-    bool status = _adv_iter != _sim->_iter[iTOTAL];
-    _adv_iter = _sim->_iter[iTOTAL];
-    return status;
-  }
+  virtual bool	 tr_needs_advance()const;
   virtual bool	 tr_needs_eval()const	{return false;}
   virtual void	 tr_queue_eval()	{}
   virtual bool	 do_tr()		{return true;}

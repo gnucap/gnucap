@@ -296,6 +296,13 @@ const CARD* CARD::rfind_looking_out(const std::string& name)const
   }
 }
 /*--------------------------------------------------------------------------*/
+bool CARD::tr_needs_advance()const
+{
+  bool status = _adv_iter != _sim->_iter[iTOTAL];
+  _adv_iter = _sim->_iter[iTOTAL];
+  return status;
+}
+/*--------------------------------------------------------------------------*/
 TIME_PAIR CARD::tr_review()
 {
   return TIME_PAIR(NEVER,NEVER);
