@@ -33,9 +33,12 @@
 #include <fstream>
 #include <string>
 /*--------------------------------------------------------------------------*/
-class CMD_NL : public CMD {
+class CMD_NL : public SIM_DATA {
   int _indent{0};
 public:
+  CMD_NL() : SIM_DATA() {}
+  CMD_NL(CMD_NL const& p) : SIM_DATA(p) {}
+  CARD* clone()const override {return new CMD_NL(*this);}
   void print(OMSTREAM, const CARD_LIST*);
   void do_it(CS& cmd, CARD_LIST* )override {
     OMSTREAM o = IO::mstdout;
@@ -95,10 +98,14 @@ void CMD_NL::print( OMSTREAM o, const CARD_LIST* scope)
   }
 }
 /*--------------------------------------------------------------------------*/
-class CMD_NODEDUMP : public CMD {
+class CMD_NODEDUMP : public SIM_DATA {
   int _indent{0};
 public:
+  CMD_NODEDUMP() : SIM_DATA() {}
+  CMD_NODEDUMP(CMD_NODEDUMP const& p) : SIM_DATA(p) {}
+  CARD* clone()const override {return new CMD_NODEDUMP(*this);}
   void do_it(CS& cmd, CARD_LIST* scope)override {
+    assert(CKT_BASE::_sim);
     CKT_BASE::_sim->init(scope);
     assert(scope);
     assert(scope->nodes());
