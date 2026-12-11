@@ -70,7 +70,15 @@ public:
       }
       IO::mstdout << ::status.total;
     }
-    
+
+    if(_sim){
+      print_status();
+    }else{ untested();
+      IO::mstdout << "no status available\n";
+    }
+  }
+
+  void print_status()const {
     IO::mstdout
       << "iterations: op=" << _sim->_iter[s_OP]
       << ", dc=" << _sim->_iter[s_DC]
