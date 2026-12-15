@@ -1,0 +1,46 @@
+verilog
+// Full-wave rectifier with smoothing and load, from Arpads examples
+// With unwanted resistors removed, and ported to Verilog
+// Spice "testbench"
+
+// not using gear. trap is more accurate and faster
+// trap is the default
+// options method=trap
+options trtol=.5
+
+// spice models ..
+// this one is a port compiled with modelgen.
+// see gnucap-models for native spice models from 3f5 ... ng46
+.model d1n4007 d is=76.9p rs=42.0m bv=1.00k ibv=5.00u cjo=26.5p m=0.333 n=1.45
+
+module graetz(outp, outn, inp, inn);
+  electrical inout outp, outn, inp, inp;
+
+  // parasitics make no difference. use euler.
+  d1n4007 #(.$method("euler")) d1(inp, outp);
+  d1n4007 #(.$method("euler")) d2(outn, inp);
+  d1n4007 #(.$method("euler")) d3(inn, outp);
+  d1n4007 #(.$method("euler")) d4(outn, inn);
+
+  capacitor #(100e-6) cload(outp, outn);
+  resistor #(1e3) load(outp, outn);
+
+  // not needed (this is not spice), we can deal with
+  // relative potentials
+  // resistor #(1e9) rgnd1( inn, \0 );
+  // resistor #(1e9) rgnd2( outn, \0 );
+
+  meter m1(outp, outn, inp, inp);
+endmodule
+
+// spice syntax for testbench re-use
+spice
+
+Xgr outp outn inp inn graetz
+vin ( inp inn ) sin ( offset=0. amplitude=20 frequency=50.0 )
+
+.print tran v(Xgr.m1) iter(0) control(0)
+.tran 1 basic
+
+.status notime
+.end

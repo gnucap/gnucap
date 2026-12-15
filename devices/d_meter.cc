@@ -61,17 +61,17 @@ private: // override virtual
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 void DEV::precalc_last()
-{ untested();
+{
   ELEMENT::precalc_last();
   set_constant(true);
   set_converged();
 }
 /*--------------------------------------------------------------------------*/
 double DEV::tr_probe_num(const std::string& x)const
-{ untested();
+{
   if (Umatch(x, "gain ")) { untested();
     return tr_outvolts() / tr_involts();
-  }else{ untested();
+  }else{
     return ELEMENT::tr_probe_num(x);
   }
 }
