@@ -95,6 +95,7 @@ private:
   void do_it(CS&, CARD_LIST*)override {unreachable();}
   void expand_last()override;
 public:
+  int matrix_nodes()const {return _total_nodes+1;}
   bool is_first_expand() {return !_nstat;}
   void alloc_hold_vectors(CARD_LIST* scope); /* s__init.cc */
   void alloc_vectors();

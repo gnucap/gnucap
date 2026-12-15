@@ -73,17 +73,17 @@ public: // virtuals
 
   double      v0()const	{
     assert(m_() >= 0);
-    assert(m_() <= _sim->_total_nodes);
+    assert(m_() < _sim->matrix_nodes());
     return _sim->_v0[m_()];
   }
   double      vt1()const {
     assert(m_() >= 0);
-    assert(m_() <= _sim->_total_nodes);
+    assert(m_() < _sim->matrix_nodes());
     return _sim->_vt1[m_()];
   }
   COMPLEX     vac()const {
     assert(m_() >= 0);
-    assert(m_() <= _sim->_total_nodes);
+    assert(m_() < _sim->matrix_nodes());
     return _sim->_ac[m_()];
   }
   //double      vdc()const		{untested();return _vdc[m_()];}
@@ -91,7 +91,7 @@ public: // virtuals
   //double&     i()	{untested();return _i[m_()];}  /* lvalues */
   COMPLEX&    iac() {
     assert(m_() >= 0);
-    assert(m_() <= _sim->_total_nodes);
+    assert(m_() < _sim->matrix_nodes());
     return _sim->_ac[m_()];
   }
 };
@@ -161,11 +161,11 @@ private:
     if (i == INVALID_NODE) { untested();
     }else if (i < 0) { untested();
       unreachable();
-    }else if (i > NODE::_sim->_total_nodes) { untested();
+    }else if (i >= NODE::_sim->matrix_nodes()) { untested();
       unreachable();
     }else{
     }
-    return i>=0 && i<=NODE::_sim->_total_nodes;
+    return i>=0 && i < NODE::_sim->matrix_nodes();
   }
   static int  to_internal(int n) {
     if(n == 0){ untested();
@@ -281,7 +281,7 @@ private:
 public:
   double      v0()const {
     assert(m_() >= 0);
-    assert(m_() <= NODE::_sim->_total_nodes);
+    assert(m_() < NODE::_sim->matrix_nodes());
     assert(!m_() || n_() || root().n_());
     assert(!m_() || n_()->m_() == m_());
     //assert(n_()->v0() == NODE::_sim->_v0[m_()]);
@@ -290,7 +290,7 @@ public:
   
   COMPLEX     vac()const {
     assert(m_() >= 0);
-    assert(m_() <= NODE::_sim->_total_nodes);
+    assert(m_() < NODE::_sim->matrix_nodes());
     assert(n_());
     //assert(n_()->m_() == m_());
     //assert(n_()->vac() == NODE::_ac[m_()]);
@@ -299,7 +299,7 @@ public:
   
   double&     i() {
     assert(m_() >= 0);
-    assert(m_() <= NODE::_sim->_total_nodes);
+    assert(m_() <= NODE::_sim->matrix_nodes());
     return NODE::_sim->_i[m_()];
   }
 #if 0

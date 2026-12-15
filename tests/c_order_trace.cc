@@ -34,7 +34,7 @@ namespace {
 /*--------------------------------------------------------------------------*/
 class INTERFACE CMD_ORDER_TRACE : public CMD {
   void do_it(CS&, CARD_LIST* scope)override {
-    int seek = _sim->_total_nodes+1;
+    int seek = _sim->matrix_nodes();
     do_it_recursive(scope, seek);
   }
 protected:
