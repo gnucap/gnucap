@@ -47,11 +47,21 @@ int COMMON_LOGIC::compare(const COMMON& x)const
   }
 }
 /*--------------------------------------------------------------------------*/
+static std::string guess(std::string m)
+{
+  size_t s = m.size();
+  if(s && m[0] == '"' && m[s-1] == '"'){
+    return m.substr(1, s-2);
+  }else{
+    return m;
+  }
+}
+/*--------------------------------------------------------------------------*/
 void COMMON_LOGIC::set_param_by_index(int I, std::string& Value, int Offset)
 {
   switch (I) {
   case 0:  _delay = Value; break;
-  case 1:  _modelname = Value; break;
+  case 1:  _modelname = guess(Value); break;
   default:untested(); COMMON_COMPONENT::set_param_by_index(I-2, Value, Offset+2); break;
   }
 }

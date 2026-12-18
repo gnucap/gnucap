@@ -98,7 +98,7 @@ void COMMON_COMPONENT::attach_model(const COMPONENT* d)
 
   assert(d);
   if(_model){
-  }else{
+  }else{ untested();
     attach(d->find_model(modelname()));
     assert(_model);
   }
