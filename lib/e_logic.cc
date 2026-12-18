@@ -107,11 +107,16 @@ void COMMON_LOGIC::precalc_first(PARAM_LIST const* scope)
 /*--------------------------------------------------------------------------*/
 void COMMON_LOGIC::precalc_last(PARAM_LIST const* scope)
 {
-  _delay.e_val(1, scope);
-  const MODEL_LOGIC* m = dynamic_cast<MODEL_LOGIC const*>(model());
-  assert(m);
-  _real_delay = m->delay * _delay;
   COMMON_COMPONENT::precalc_last(scope);
+  _delay.e_val(1, scope);
+  if(has_model()){
+    auto m = dynamic_cast<MODEL_LOGIC const*>(model());
+    assert(m);
+    _real_delay = m->delay;
+  }else{ untested();
+    _real_delay = 1.;
+  }
+  _real_delay *= _delay;
 }
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/

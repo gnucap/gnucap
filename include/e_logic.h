@@ -64,6 +64,8 @@ public:
   }
   void precalc_first(const PARAM_LIST*)override;
   void precalc_last(const PARAM_LIST*)override;
+protected:
+  PARAMETER<int> const& delay_arg()const {untested(); return _delay;}
 };
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
