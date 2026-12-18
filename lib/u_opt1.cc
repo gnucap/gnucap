@@ -91,6 +91,7 @@ int	OPT::itermin = 1;
 double	OPT::vmax =  5;
 double	OPT::vmin = -5;
 double	OPT::dtmin = 1e-12;
+double	OPT::time_unit = 1e-9;
 double	OPT::dtratio = 1e9;
 bool	OPT::rstray = true;
 bool	OPT::cstray = true;
