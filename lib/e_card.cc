@@ -82,7 +82,11 @@ const std::string CARD::long_label()const
 {
   std::string buffer(short_label());
   for (const CARD* brh = owner();  brh;  brh = brh->owner()) {
-    buffer = brh->short_label() + '.' + buffer;
+    std::string mid = brh->short_label();
+    if(mid.size()) {
+      buffer = mid + '.' + buffer;
+    }else{
+    }
   }
   return buffer;
 }
