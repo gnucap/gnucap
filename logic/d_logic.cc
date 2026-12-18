@@ -776,7 +776,8 @@ void DEV_LOGIC::accept(SIM_PHASE Ph)
 	    future_state.lv_future_() != n_(OUTNODE)->lv().lv_future_()) {
 	  double dly;
 	  if(_delay){itested();
-	    dly = m->delay * *_delay;
+	    // getting here when using __assign, __udp below.
+	    dly = *_delay;
 	  }else{
 	    dly = c->_real_delay;
 	  }
