@@ -985,7 +985,7 @@ double COMPONENT::tr_probe_num(const std::string& x)const
   CS cmd(CS::_STRING, x);
   if (cmd.umatch("v")) {
     int nn = cmd.ctoi();
-    return (nn > 0 && nn <= net_nodes()) ? _sim->v0(n_(nn-1)) : NOT_VALID;
+    return (nn > 0 && nn <= net_nodes()) ? v0(n_(nn-1)) : NOT_VALID;
   }else if (Umatch(x, "error{time} |next{time} ")) {
     return (_time_by.dt_estimate() < BIGBIG) ? _sim->_time0 + _time_by.dt_estimate() : 0;
 #if 0
@@ -1154,12 +1154,12 @@ bool COMPONENT::use_obsolete_callback_print()const
 /*--------------------------------------------------------------------------*/
 /* volts_limited: transient voltage, best approximation, with limiting
  */
-double COMPONENT::volts_limited(const node_t & n1, const node_t & n2)
+double COMPONENT::volts_limited(const node_t & n1, const node_t & n2) const
 {
   assert(_sim);
   bool limiting = false;
 
-  double v1 = n1.v0();
+  double v1 = v0(n1);
   assert(v1 == v1);
   if (v1 < _sim->_vmin) {
     limiting = true;
@@ -1169,7 +1169,7 @@ double COMPONENT::volts_limited(const node_t & n1, const node_t & n2)
     v1 = _sim->_vmax;
   }
 
-  double v2 = n2.v0();
+  double v2 = v0(n2);
   assert(v2 == v2);
   if (v2 < _sim->_vmin) {
     limiting = true;
@@ -1189,7 +1189,7 @@ double COMPONENT::volts_limited(const node_t & n1, const node_t & n2)
     if (OPT::picky <= bTRACE) {itested();
       error(bNOERROR,"node limiting (n1,n2,dif) "
 	    "was (%g %g %g) now (%g %g %g)\n",
-	    n1.v0(), n2.v0(), n1.v0() - n2.v0(), v1, v2, v1-v2);
+	    v0(n1), v0(n2), v0(n1) - v0(n2), v1, v2, v1-v2);
     }else{
     }
   }else{

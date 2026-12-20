@@ -396,7 +396,7 @@ bool DEV_MUTUAL_L::do_tr_last()
   double l2 = _input->_y[0].f1;
   _lm = value() * sqrt(l1 * l2);
 
-  _y[0].x = n_(OUT1).v0() - n_(OUT2).v0(); // really current
+  _y[0].x = v0(n_(OUT1)) - v0(n_(OUT2)); // really current
   _y[0].f1 = -_lm;
   _y[0].f0 = _y[0].x * _y[0].f1;	   // flux = I * L
   trace3("", _y[0].x, _y[0].f0, _y[0].f1);
@@ -408,7 +408,7 @@ bool DEV_MUTUAL_L::do_tr_last()
   _m0.c0 = -_loss0 * _loss0 * _i[0].c0();
   trace3("", _m0.x, _m0.c0, _m0.c1);
 
-  _yf[0].x = n_(OUT1).v0();
+  _yf[0].x = v0(n_(OUT1));
   _yf[0].f1 = -_lm;
   _yf[0].f0 = _yf[0].x * _yf[0].f1;
   trace3("", _yf[0].x, _yf[0].f0, _yf[0].f1);
@@ -418,7 +418,7 @@ bool DEV_MUTUAL_L::do_tr_last()
   trace3("", _if[0].x, _if[0].f0, _if[0].f1);
   _mf0_c0 = -_loss0 * _loss0 * _if[0].c0();
   
-  _yr[0].x = n_(OUT2).v0();
+  _yr[0].x = v0(n_(OUT2));
   _yr[0].f1 = -_lm;
   _yr[0].f0 = _yr[0].x * _yr[0].f1;
   trace3("", _yr[0].x, _yr[0].f0, _yr[0].f1);
@@ -474,7 +474,7 @@ double DEV_INDUCTANCE::tr_input()const
   if (!_c_model) {
     return _m0.c0 + _m0.c1 * tr_involts();
   }else{
-    return n_(IN1).v0();
+    return v0(n_(IN1));
   }
 }
 /*--------------------------------------------------------------------------*/
@@ -483,7 +483,7 @@ double DEV_INDUCTANCE::tr_input_limited()const
   if (!_c_model) {
     return _m0.c0 + _m0.c1 * tr_involts_limited();
   }else{
-    return n_(IN1).v0();
+    return v0(n_(IN1));
   }
 }
 /*--------------------------------------------------------------------------*/
@@ -492,7 +492,7 @@ double DEV_INDUCTANCE::tr_amps()const
   if (!_c_model) {
     return fixzero((_m0.c1 * tr_involts() + _m0.c0), _m0.c0);
   }else{
-    return _loss0 * n_(IN1).v0();
+    return _loss0 * v0(n_(IN1));
   }
 }
 /*--------------------------------------------------------------------------*/

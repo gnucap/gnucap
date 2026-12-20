@@ -128,7 +128,7 @@ inline bool DEV_TRANSLINE::tr_needs_eval()const
 /*--------------------------------------------------------------------------*/
 inline double DEV_TRANSLINE::tr_involts()const
 {
-  return dn_diff(n_(IN1).v0(), n_(IN2).v0());
+  return dn_diff(v0(n_(IN1)), v0(n_(IN2)));
 }
 /*--------------------------------------------------------------------------*/
 inline double DEV_TRANSLINE::tr_involts_limited()const

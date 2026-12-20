@@ -48,7 +48,7 @@ protected: // override virtual
   bool	   tr_needs_eval()const override{assert(!is_q_for_eval()); return true;}
   //void   tr_queue_eval()	//ELEMENT
   void	   tr_unload()override		{untested(); tr_unload_active();}
-  double   tr_involts()const override	{untested();return dn_diff(n_(IN1).v0(), n_(IN2).v0());}
+  double   tr_involts()const override	{untested();return dn_diff(v0(n_(IN1)), v0(n_(IN2)));}
   double   tr_input()const override	{untested(); return _input->tr_amps();}
   double   tr_involts_limited()const override{return volts_limited(n_(IN1),n_(IN2));}
   double   tr_input_limited()const override{return _input->tr_amps();}

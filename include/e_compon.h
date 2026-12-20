@@ -230,7 +230,7 @@ public:	// state, aux data
   void	set_slave()override;
   void  map_nodes()override;
   virtual const std::string current_probe_name()const {untested(); return "";}
-  static double volts_limited(const node_t& n1, const node_t& n2);
+  double volts_limited(const node_t& n1, const node_t& n2)const;
   bool	converged()const		{return _converged;}
   void	set_converged(bool s=true)	{_converged = s;}
   void	set_not_converged()		{_converged = false;}
@@ -329,6 +329,10 @@ public:	// obsolete -- do not use in new code
   bool use_obsolete_callback_print()const override;
   void print_args_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
   virtual void obsolete_set_value(double) {}
+
+protected: // _sim access. shorthands
+  double v0(node_t const&n)const {return _sim->v0(n);}
+  COMPLEX vac(node_t const&n)const {return _sim->vac(n);}
 };
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/

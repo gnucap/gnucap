@@ -137,7 +137,7 @@ private:
   void connect(node_t&);
 
 public: // slow, avoid.
-  double      v0()const;
+  double      v0()const; // used in modelgen probes, still
   COMPLEX     vac()const;
   double&     i();
   // COMPLEX&    iac();
