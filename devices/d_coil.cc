@@ -552,7 +552,7 @@ COMPLEX DEV_INDUCTANCE::ac_amps()const
   if (!_c_model) {
     return (ac_involts() * _acg);
   }else{
-    return  _loss0 * n_(IN1).vac();
+    return  _loss0 * _sim->vac(n_(IN1));
   }
 }
 /*--------------------------------------------------------------------------*/

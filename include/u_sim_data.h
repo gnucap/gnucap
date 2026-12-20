@@ -1,5 +1,6 @@
 /*$Id: u_sim_data.h  $ -*- C++ -*-
  * Copyright (C) 2009 Albert Davis
+ *               2024-2026 Felix Salfelder
  * Author: Albert Davis <aldavis@gnu.org>
  *
  * This file is part of "Gnucap", the Gnu Circuit Analysis Package
@@ -19,7 +20,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
  * 02110-1301, USA.
  *------------------------------------------------------------------
- * real base for anything to do with a circuit
+ * simulation data
  */
 //testing=obsolete
 #ifndef U_SIM_DATA_H
@@ -28,6 +29,7 @@
 #include "l_compar.h"
 #include "u_event.h"
 #include "u_opt.h"
+#include "u_node.h"
 #include "m_matrix_solver.h"
 #include "c_comand.h"
 /*--------------------------------------------------------------------------*/
@@ -176,7 +178,49 @@ public:
   bool exceeds_iteration_limit(OPT::ITL itlnum)const {return(_iter[iSTEP] > OPT::itl[itlnum]);}
   bool uic_now() {return _uic && analysis_is_static() && _time0==0.;}
   SIM_MODE has_op()const {return _has_op;}
+public: // inline node xs
+  double v0(node_t const&)const;
+  COMPLEX vac(node_t const&)const;
+  double& i(node_t& n);
+  // COMPLEX&    iac(node_t& n);
 };
+/*--------------------------------------------------------------------------*/
+inline double SIM_DATA::v0(node_t const& n) const
+{
+  assert(n.m_() >= 0);
+  assert(n.m_() <= matrix_nodes());
+//  assert(!n.m_() || n.n_() || n.root().n_()); root is private.
+//  assert(!n.m_() || n.n_()->m_() == n.m_()); NODE is e_
+  //    //assert(n_()->v0() == NODE::_sim->_v0[m_()]);
+  return _v0[n.m_()];
+}
+/*--------------------------------------------------------------------------*/
+inline COMPLEX SIM_DATA::vac(node_t const& n) const
+{
+  assert(n.m_() >= 0);
+  assert(n.m_() <= matrix_nodes());
+  assert(n.n_());
+  //assert(n_()->m_() == m_());
+  //assert(n_()->vac() == NODE::_ac[m_()]);
+  return _ac[n.m_()];
+}
+/*--------------------------------------------------------------------------*/
+inline double& SIM_DATA::i(node_t& n)
+{
+  assert(n.m_() >= 0);
+  assert(n.m_() <= matrix_nodes());
+  return _i[n.m_()];
+}
+/*--------------------------------------------------------------------------*/
+#if 0
+  COMPLEX&    iac() {untested();
+    assert(n_());
+    assert(n_()->m_() == m_());
+    assert(n_()->iac() == NODE::_ac[m_()]);
+    //return n_()->iac();
+    return NODE::_sim->_ac[m_()];
+  }
+#endif
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 #endif

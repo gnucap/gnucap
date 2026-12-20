@@ -25,6 +25,7 @@
 #ifndef E_AUX_H
 #define E_AUX_H
 #include "e_node.h"
+#include "u_node.h"
 /*--------------------------------------------------------------------------*/
 template <class T>
 T port_impedance(const node_t& n1, const node_t& n2,

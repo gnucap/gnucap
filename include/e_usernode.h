@@ -20,8 +20,9 @@
  *------------------------------------------------------------------
  * user nodes
  */
-#ifndef U_NODE_H
-#define U_NODE_H
+#ifndef E_USERNODE_H
+#define E_USERNODE_H
+#include "u_node.h"
 #include "e_node.h"
 #include "e_logicnode.h"
 /*--------------------------------------------------------------------------*/

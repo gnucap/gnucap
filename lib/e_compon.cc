@@ -985,7 +985,7 @@ double COMPONENT::tr_probe_num(const std::string& x)const
   CS cmd(CS::_STRING, x);
   if (cmd.umatch("v")) {
     int nn = cmd.ctoi();
-    return (nn > 0 && nn <= net_nodes()) ? n_(nn-1).v0() : NOT_VALID;
+    return (nn > 0 && nn <= net_nodes()) ? _sim->v0(n_(nn-1)) : NOT_VALID;
   }else if (Umatch(x, "error{time} |next{time} ")) {
     return (_time_by.dt_estimate() < BIGBIG) ? _sim->_time0 + _time_by.dt_estimate() : 0;
 #if 0

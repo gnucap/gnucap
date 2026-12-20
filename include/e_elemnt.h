@@ -196,7 +196,8 @@ public:
   double   tr_review_trunc_error(iter q, double const* first=nullptr) const;
   bool     tr_review_check(double& timestep)const;
 
-  double   tr_outvolts()const	{return dn_diff(n_(OUT1).v0(), n_(OUT2).v0());}
+  double   tr_outvolts()const	{return dn_diff(_sim->v0(n_(OUT1)),
+                                                _sim->v0(n_(OUT2)));}
   double   tr_outvolts_limited()const{return volts_limited(n_(OUT1),n_(OUT2));}
   COMPLEX  ac_outvolts()const	{return n_(OUT1)->vac() - n_(OUT2)->vac();}
 
@@ -296,11 +297,11 @@ inline void ELEMENT::tr_load_source(node_t& no1, node_t& no2,
   double d = dampdiff(new_value, *old_value);
   if (d != 0.) {
     if (no2.m_() != 0) {
-      no2.i() += d;
+      _sim->i(no2) += d;
     }else{
     }
     if (no1.m_() != 0) {
-      no1.i() -= d;
+      _sim->i(no1) -= d;
     }else{
     }
   }else{
@@ -411,7 +412,7 @@ inline void ELEMENT::tr_load_source_point(node_t& no1,
   double d = dampdiff(new_value, *old_value);
   if (d != 0.) {
     if (no1.m_() != 0) {
-      no1.i() += d;
+      _sim->i(no1) += d;
     }else{itested();
     }
   }else{
