@@ -18,28 +18,4 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
  * 02110-1301, USA.
  *------------------------------------------------------------------
- * user nodes
  */
-#include "e_usernode.h"
-#include "u_xprobe.h"
-/*--------------------------------------------------------------------------*/
-double USER_NODE::tr_probe_num(const std::string& s) const
-{
-  if(_n) {
-    return _n->tr_probe_num(s);
-  }else{
-    return NOT_VALID;
-  }
-}
-/*--------------------------------------------------------------------------*/
-XPROBE USER_NODE::ac_probe_ext(const std::string& s) const
-{
-  if(_n) {
-    return _n->ac_probe_ext(s);
-  }else{ untested();
-    return XPROBE(NOT_VALID);
-  }
-}
-/*--------------------------------------------------------------------------*/
-/*--------------------------------------------------------------------------*/
-// vim:ts=8:sw=2:noet:

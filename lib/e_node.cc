@@ -350,13 +350,6 @@ void node_t::map_subckt_node(node_t* m, const CARD* d)
     m[e_()].connect(*this);
     assert(_link);
     assert(!_nnn);
-    if(!_nnn){
-      _own = false;
-    }else if(_own){ untested();
-      delete _nnn;
-      _own = false;
-    }else{ untested();
-    }
     _nnn = nullptr;
   }else{
     (void)d; // probably floating. handle elsewhere
@@ -520,7 +513,9 @@ static NODE const* resolve_type(NODE const* upper, NODE const* lower)
 {
   NODE const* ret;
   // assert(upper);
-  if(!upper){
+  if(!upper && !lower){ untested();
+    ret = OPT::default_logic;
+  }else if(!upper){
     ret = lower;
   }else if(upper == lower){
     ret = upper;
@@ -530,11 +525,16 @@ static NODE const* resolve_type(NODE const* upper, NODE const* lower)
     assert(u<OPT::connect_rules->net_nodes());
     assert(l<OPT::connect_rules->net_nodes());
     ret = (&OPT::connect_rules->n_(u))[l].n_();
+    if(ret){
+      trace3("resolve_type", upper->short_label(), lower->short_label(), ret->short_label());
+    }else{
+      trace2("resolve_type, miss", upper->short_label(), lower->short_label());
+    }
+  }else if(upper) { untested();
+    ret = upper;
   }else{
-    incomplete();
-    ret = OPT::default_logic;
+    unreachable();
   }
-  trace3("resolve_type", upper->short_label(), lower->short_label(), ret->short_label());
   return ret;
 }
 /*--------------------------------------------------------------------------*/
@@ -569,10 +569,6 @@ void node_t::connect(node_t& lower)
 
   NODE const* lower_type = lower_root->n_();
   if(lower_type){
-    if(!upper_type){
-      upper_type = lower_type;
-    }else{
-    }
   }else if(upper_type){
     // untyped, propagate the type the caller wants.
     lower_type = lower_root->set_type(upper_type);
@@ -585,7 +581,6 @@ void node_t::connect(node_t& lower)
 
   assert(lower_type);
   assert(lower_type->type_number()!=INVALID_NODE);
-  trace2("connect", lower_type->short_label(), upper_type->short_label());
 
   assert(!lower._own);
   if(is_type(_nnn)) {
@@ -599,6 +594,8 @@ void node_t::connect(node_t& lower)
   }else if(lower._nnn){ untested();
   }else{
   }
+
+  NODE const* new_type = resolve_type(upper_type, lower_type);
 
   node_t* u;
   {
@@ -623,8 +620,6 @@ void node_t::connect(node_t& lower)
 
   assert(!_nnn || !_link);
 
-  NODE const* new_type = resolve_type(upper_type, lower_type);
-
   assert(r._link == &r || !r._link);
   if(r.is_grounded()){
     assert(!r._link);
@@ -634,12 +629,6 @@ void node_t::connect(node_t& lower)
     r._link = nullptr;
     r.set_type(new_type);
     r.set_used();
-  }else if(r._link == &r){ untested();
-    incomplete();
-  }else{
-  }
-
-  if(!new_type){
   }else if(!r._nnn){
     assert(!r._link);
     r.set_type(new_type);
