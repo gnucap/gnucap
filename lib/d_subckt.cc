@@ -75,21 +75,19 @@ private:
     : COMMON_PARAMLIST(p), _port_names(p._port_names) {}
   COMMON_SUBCKT* clone()const override {return new COMMON_SUBCKT(*this);}
 public:
-  bool operator==(COMMON_COMPONENT const& p)const override {
+#if __cplusplus < 202002L
+  int compare(COMMON const& p)const override {
     if(this == &p){ untested();
-      return true;
+      return 0;
     }else{
     }
 
     auto x = dynamic_cast<COMMON_SUBCKT const*>(&p);
-    return x
+    return !(x
         && _port_names == x->_port_names
-        && COMMON_PARAMLIST::operator==(*x);
+        && !COMMON_PARAMLIST::compare(*x));
   }
-#if __cplusplus >= 202002L
-  bool operator<(COMMON_COMPONENT const& p)const override {
-    return compare(p) < 0;
-  }
+#else
   int compare(COMMON_COMPONENT const& p)const override {
     if(this == &p){ untested();
       return 0;
@@ -226,7 +224,7 @@ DEV_SUBCKT_PROTO::DEV_SUBCKT_PROTO(const DEV_SUBCKT_PROTO& p)
   :DEV_SUBCKT(p)
 {
   new_subckt();
-  attach_common(nullptr);
+  detach_common();
   attach_common(p.common()->clone());
 }
 /*--------------------------------------------------------------------------*/

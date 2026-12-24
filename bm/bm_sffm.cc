@@ -55,7 +55,8 @@ public:
   explicit      EVAL_BM_SFFM(int c=0);
 		~EVAL_BM_SFFM()		{}
 private: // override vitrual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_SFFM(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
@@ -97,23 +98,35 @@ EVAL_BM_SFFM::EVAL_BM_SFFM(const EVAL_BM_SFFM& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_SFFM::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_SFFM::compare(const COMMON& x)const
 {
-  const EVAL_BM_SFFM* p = dynamic_cast<const EVAL_BM_SFFM*>(&x);
-  bool rv = p
-    && _offset == p->_offset
-    && _amplitude == p->_amplitude
-    && _carrier == p->_carrier
-    && _modindex == p->_modindex
-    && _signal == p->_signal
-    && _samples == p->_samples
-    && _zero == p->_zero
-    && _peak == p->_peak
-    && EVAL_BM_ACTION_BASE::operator==(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  return rv;
+
+  const EVAL_BM_SFFM* p = prechecked_cast<const EVAL_BM_SFFM*>(&x);
+  assert(p);
+  if((c = _offset.compare(p->_offset))) { untested();
+    return c;
+  }else if((c = _amplitude.compare(p->_amplitude))) { untested();
+    return c;
+  }else if((c = _carrier.compare(p->_carrier))) { untested();
+    return c;
+  }else if((c = _modindex.compare(p->_modindex))) {
+    return c;
+  }else if((c = _signal.compare(p->_signal))) { untested();
+    return c;
+  }else if((c = _samples.compare(p->_samples))) { untested();
+    return c;
+  }else if((c = _zero.compare(p->_zero))) { untested();
+    return c;
+  }else if((c = _peak.compare(p->_peak))) { untested();
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_SFFM::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const

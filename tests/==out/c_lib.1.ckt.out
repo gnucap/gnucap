@@ -6,4 +6,5 @@ r4 ( 3 0 )  10.K
 v1 ( 1 0 )  DC  1.
 r1 ( 1 2 )  1.
 r2 ( 2 0 )  1.
+.print op v(nodes) v2(r3) 
 .op 

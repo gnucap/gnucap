@@ -245,7 +245,7 @@ double DEV_CPOLY_CAP::tr_amps()const
 {untested();
   double amps = _m0.c0;
   for (int i=1; i<=_n_ports; ++i) {untested();
-    amps += dn_diff(n_(2*i-2).v0(),n_(2*i-1).v0()) * _vi0[i];
+    amps += dn_diff(v0(n_(2*i-2)), v0(n_(2*i-1))) * _vi0[i];
   }
   return amps;
 }

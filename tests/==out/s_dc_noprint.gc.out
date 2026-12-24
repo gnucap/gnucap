@@ -1,5 +1,5 @@
 \\ ground \0
-^ ? \\: no match
+^ ? \\: no match in verilog language
 vsource #(.dc(1)) v (.p(\30 ),.n(\0 ));
 #          
  0.        

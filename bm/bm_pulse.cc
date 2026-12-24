@@ -52,13 +52,15 @@ public:
   explicit      EVAL_BM_PULSE(int c=0);
 		~EVAL_BM_PULSE()	{}
 private: // override vitrual
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override	{return new EVAL_BM_PULSE(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;
 
   void		precalc_last(const PARAM_LIST*)override;
   void		tr_eval(ELEMENT*)const override;
   TIME_PAIR	tr_review(COMPONENT*)const override;
+  void		tr_accept(COMPONENT*)const override;
   std::string	name()const override		{return "pulse";}
   bool		ac_too()const override		{return false;}
   bool		parse_numlist(CS&)override;
@@ -92,22 +94,33 @@ EVAL_BM_PULSE::EVAL_BM_PULSE(const EVAL_BM_PULSE& p)
 {
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_PULSE::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_PULSE::compare(const COMMON& x)const
 {
-  const EVAL_BM_PULSE* p = dynamic_cast<const EVAL_BM_PULSE*>(&x);
-  bool rv = p
-    && _iv == p->_iv
-    && _pv == p->_pv
-    && _delay == p->_delay
-    && _rise == p->_rise
-    && _fall == p->_fall
-    && _width == p->_width
-    && _period == p->_period
-    && EVAL_BM_ACTION_BASE::operator==(x);
-  if (rv) {
+  int c;
+  if((c = EVAL_BM_ACTION_BASE::compare(x))) {
+    return c;
   }else{
   }
-  return rv;
+
+  const EVAL_BM_PULSE* p = prechecked_cast<EVAL_BM_PULSE const*>(&x);
+  assert(p);
+  if((c = _iv.compare(p->_iv))) {
+    return c;
+  }else if((c = _pv.compare(p->_pv))) { untested();
+    return c;
+  }else if((c = _delay.compare(p->_delay))) {
+    return c;
+  }else if((c = _rise.compare(p->_rise))) { untested();
+    return c;
+  }else if((c = _fall.compare(p->_fall))) { untested();
+    return c;
+  }else if((c = _width.compare(p->_width))) { untested();
+    return c;
+  }else if((c = _period.compare(p->_period))) { untested();
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_PULSE::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const
@@ -181,6 +194,9 @@ void EVAL_BM_PULSE::tr_eval(ELEMENT* d)const
 /*--------------------------------------------------------------------------*/
 TIME_PAIR EVAL_BM_PULSE::tr_review(COMPONENT* d)const
 {
+  ELEMENT* e = prechecked_cast<ELEMENT*>(d);
+  assert(e);
+#if 0 // enable to get ambiguous events
   double raw_time = d->_sim->_time0 + d->_sim->_dtmin * 2;
 
   if (raw_time <= _delay) {
@@ -210,8 +226,45 @@ TIME_PAIR EVAL_BM_PULSE::tr_review(COMPONENT* d)const
   assert(d->_time_by.dt_estimate() > 0);
   assert(d->_time_by.event() > d->_sim->_time0 + d->_sim->_dtmin);
   assert(d->_time_by.dt_estimate() > d->_sim->_dtmin);
+#endif
+
+  if(e->_y1.x == e->_time[0]){
+    d->q_accept();
+  }else{
+  }
 
   return d->_time_by;
+}
+/*--------------------------------------------------------------------------*/
+void EVAL_BM_PULSE::tr_accept(COMPONENT* d)const
+{
+  ELEMENT* e = prechecked_cast<ELEMENT*>(d);
+  assert(e);
+  double raw_time = d->_sim->_time0 + d->_sim->_dtmin;
+  double& evt_time = e->_y1.x;
+
+  if (d->_sim->_time0 != evt_time){untested();
+  }else if (raw_time < _delay) {
+    evt_time = d->_sim->new_event(_delay, d);
+  }else{
+    double reltime;
+    if (0 < _period && _period < BIGBIG) {
+      reltime = fmod(raw_time - _delay, _period);
+    }else{
+      reltime = raw_time - _delay;
+    }
+    double time_offset = raw_time - reltime;
+    
+    if (reltime < _rise) {				/* rising 	*/
+      evt_time = d->_sim->new_event(_rise + time_offset, d);
+    }else if (reltime < _rise + _width) {		/* pulse val 	*/
+      evt_time = d->_sim->new_event(_rise + _width + time_offset, d);
+    }else if (reltime < _rise + _width + _fall) {	/* falling 	*/
+      evt_time = d->_sim->new_event(_rise + _width + _fall + time_offset, d);
+    }else{						/* past pulse	*/
+      evt_time = d->_sim->new_event(_period + time_offset, d);
+    }
+  }
 }
 /*--------------------------------------------------------------------------*/
 bool EVAL_BM_PULSE::parse_numlist(CS& cmd)

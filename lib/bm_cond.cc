@@ -44,8 +44,7 @@ public:
   explicit	EVAL_BM_COND(int c=0);
 		~EVAL_BM_COND();
 private: // override virtual
-  bool  operator==(const COMMON_COMPONENT&)const override;
-  bool  operator<(const COMMON_COMPONENT&)const override;
+  int   compare(const COMMON& x)const override;
   bool  has_less()const override {return true;}
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_COND(*this);}
   void  parse_common_obsolete_callback(CS&) override;
@@ -76,6 +75,7 @@ EVAL_BM_COND::EVAL_BM_COND(int c)
 {
   std::fill_n(_func, sCOUNT, nullptr);
   std::fill_n(_set, sCOUNT, false);
+  attach_common(&func_zero(), _func);
 }
 /*--------------------------------------------------------------------------*/
 EVAL_BM_COND::EVAL_BM_COND(const EVAL_BM_COND& p)
@@ -95,31 +95,14 @@ EVAL_BM_COND::~EVAL_BM_COND()
   }
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_COND::operator==(const COMMON_COMPONENT& x)const
+int EVAL_BM_COND::compare(const COMMON& x)const
 {
-  const EVAL_BM_COND* p = dynamic_cast<const EVAL_BM_COND*>(&x);
-  bool rv = p
-    && EVAL_BM_BASE::operator==(x);
-
-  for (int i=0; rv && i<sCOUNT; ++i) {
-    if(_func[i] && p->_func[i]){
-      rv = _func[i] == p->_func[i];
-    }else if(_func[i] || p->_func[i]){
-      rv = false;
-    }else{
-      // go on..
-    }
+  if(this == &x){
+    return 0;
+  }else{
   }
-  trace1("COND==", rv);
-
-  return rv;
-}
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_COND::operator<(const COMMON_COMPONENT& x)const
-{
-  int c = EVAL_BM_BASE::compare(x);
-  if(c){
-    return c < 0;
+  if(int c = EVAL_BM_BASE::compare(x)){
+    return c;
   }else{
   }
 
@@ -128,14 +111,11 @@ bool EVAL_BM_COND::operator<(const COMMON_COMPONENT& x)const
 
   for (int i=0; i<sCOUNT; ++i) {
     if(intptr_t c0 = intptr_t(_func[i]) - intptr_t(p->_func[i])) {
-      assert(!(*this==x));
-      return c0 < 0;
+      return c0 < 0?-1:1;
     }else{
     }
   }
-  {
-    return false;
-  }
+  return 0;
 }
 /*--------------------------------------------------------------------------*/
 void EVAL_BM_COND::parse_common_obsolete_callback(CS& cmd) //used
@@ -238,7 +218,7 @@ void EVAL_BM_COND::parse_common_obsolete_callback(CS& cmd) //used
   
   for (int i = 0; i < sCOUNT; ++i) {
     trace3("parsed", cmd.fullstring(), i, _func[i]);
-    assert(!i || _func[i]);
+    assert(_func[i]);
   }
 }
 /*--------------------------------------------------------------------------*/
@@ -267,7 +247,9 @@ void EVAL_BM_COND::expand(const COMPONENT* d)
 // Return the one thing that is attached, so the caller can replace it.
 COMMON_COMPONENT* EVAL_BM_COND::deflate()
 {
+  assert(_func[s_NONE]);
   for (int i = 1; i < sCOUNT; ++i) {
+    assert(_func[i]);
     if (_func[i] == _func[s_NONE]) {
     }else if (*_func[i] == *_func[s_NONE]) { untested();
     }else{

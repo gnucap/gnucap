@@ -26,6 +26,7 @@
 /*--------------------------------------------------------------------------*/
 void Integer::parse(CS& File)
 {
+  trace1("parse", File.tail());
   if (File >> "NA") { untested();
     _input = false;
   }else{
@@ -34,6 +35,7 @@ void Integer::parse(CS& File)
     if (File.stuck(&here)) {
       _input = false;
     }else if(File.peek() == '.'){ untested();
+      incomplete();
       trace1("Integer?", File.tail());
       // reject float literal.
       _input = false;

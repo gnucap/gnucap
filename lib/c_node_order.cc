@@ -95,9 +95,8 @@ DISPATCHER<CMD>::INSTALL d0(&command_dispatcher, "order_reverse|order_auto", &p0
 class INTERFACE CMD_ORDER_FORWARD : public CMD_ORDER_REVERSE {
   void do_it(CS&, CARD_LIST* scope)override {
     int* nm = _sim->_nm; // TODO: use scope
-    int total_nodes = _sim->_total_nodes;
+    int seek = _sim->matrix_nodes();
     nm[0] = 0;
-    int seek = total_nodes+1;
     do_it_recursive(scope, seek);
   }
   int next(int& seek)const override {

@@ -26,38 +26,7 @@
 #include "e_hsparam.h"
 #include "e_cardlist.h"
 /*--------------------------------------------------------------------------*/
-bool HS_PARAM::operator==(const COMMON_COMPONENT& x) const
-{
-#ifndef NDEBUG
-  if(this == &x){ itested();
-#ifndef DEBUG_POOL
-    unreachable();
-#endif
-  }else{
-  }
-#endif
-
-  auto* p = dynamic_cast<HS_PARAM const*>(&x);
-  bool ret = (p
-      && _mfactor == p->_mfactor
-      && _xposition == p->_xposition
-      && _yposition == p->_yposition
-      && _zposition == p->_zposition
-      && _hflip == p->_hflip
-      && _vflip == p->_vflip
-      && _zflip == p->_zflip
-      && _angle == p->_angle
-      && _method == p->_method
-      && _temperature == p->_temperature
-      && _dtemp == p->_dtemp
-      && _tnom == p->_tnom
-      && _temp_c == p->_temp_c
-      && _tnom_c == p->_tnom_c
-      && COMMON_PARAMLIST::operator==(x));
-  return ret;
-}
-/*--------------------------------------------------------------------------*/
-int HS_PARAM::compare(const COMMON_COMPONENT& x) const
+int HS_PARAM::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;

@@ -31,53 +31,71 @@
 #include "e_usernode.h"
 #include "c_comand.h"
 /*--------------------------------------------------------------------------*/
-SIM_DATA::SIM_DATA()
-  :_time0(0.),
-   _freq(0.),
-   _damp(0.),
-   _dtmin(0.),
-   _genout(0.),
-   _bypass_ok(true),
-   _fulldamp(false),
-   _last_time(0.),
-   _freezetime(false),
-   _user_nodes(0),
-   _subckt_nodes(0),
-   _model_nodes(0),
-   _total_nodes(0),
-   _jomega(0.,0.),
-   _limiting(true),
-   _vmax(0.),
-   _vmin(0.),
-   _uic(false),
-   _inc_mode(tsNO),
-   _mode(s_NONE),
-   _phase(p_NONE),
-   _nm(nullptr),
-   _i(nullptr),
-   _v0(nullptr),
-   _vt1(nullptr),
-   _ac(nullptr),
-   _noise(nullptr),
-   _nstat(false),
-   _vdc(nullptr),
-   _aa(),
-   _lu(_aa), // alias.
-   _acx(),
+SIM_DATA::SIM_DATA() : CMD(),
    _eq(),
    _loadq(),
    _acceptq(),
    _evalq1(),
    _evalq2(),
    _late_evalq(),
-   _evalq(nullptr),
-   _evalq_uc(nullptr),
-   _waves(nullptr),
    _has_op(s_NONE)
 {
   _evalq = &_evalq1;
   _evalq_uc = &_evalq2;
   std::fill_n(_iter, iCOUNT, 0);
+}
+/*--------------------------------------------------------------------------*/
+SIM_DATA::SIM_DATA(SIM_DATA const& p) : CMD(p)
+{
+  std::copy_n(p._iter, iCOUNT, _iter);
+  if(&p == _sim){
+  }else{
+  }
+  if(_sim) {
+    assert(_sim != this);
+    _time0 = _sim->_time0;
+    _freq = _sim->_freq;
+    _damp = _sim-> _damp;
+    _dtmin = _sim->_dtmin;
+    _bypass_ok = _sim->_bypass_ok;
+    _fulldamp = _sim->_fulldamp;
+    _last_time = _sim->_last_time;
+    _freezetime = _sim->_freezetime;
+    std::copy_n(_sim->_iter, iCOUNT, _iter);
+    _user_nodes = _sim->_user_nodes;
+    _subckt_nodes = _sim->_subckt_nodes;
+    _model_nodes = _sim->_model_nodes;
+    _total_nodes = _sim->_total_nodes;
+    _jomega = _sim->_jomega;
+    _limiting = _sim->_limiting;
+    _vmax = _sim->_vmax;
+    _vmin = _sim->_vmin;
+    _uic = _sim->_uic;
+    _inc_mode = _sim->_inc_mode;
+    _mode = _sim->_mode;
+    _phase = _sim->_phase;
+    std::swap(_sim->_nm, _nm);
+    std::swap(_sim->_i, _i);
+    std::swap(_sim->_v0, _v0);
+    std::swap(_sim->_vt1, _vt1);
+    std::swap(_sim->_ac, _ac);
+    std::swap(_sim->_noise, _noise);
+    std::swap(_sim->_nstat, _nstat);
+    std::swap(_sim->_vdc, _vdc);
+    std::swap(_sim->_evalq1, _evalq1);
+    std::swap(_sim->_evalq2, _evalq2);
+    std::swap(_sim->_loadq, _loadq);
+    std::swap(_sim->_eq, _eq);
+
+    std::swap(_sim->_waves, _waves);
+    _has_op = _sim->_has_op;
+  }else{
+  }
+
+  _evalq = &_evalq1;
+  _evalq_uc = &_evalq2;
+
+  _sim = this;
 }
 /*--------------------------------------------------------------------------*/
 SIM_DATA::~SIM_DATA()
@@ -140,6 +158,11 @@ SIM_DATA::~SIM_DATA()
   if (_waves) {
     delete [] _waves;
     _waves = nullptr;
+  }else{
+  }
+
+  if(CKT_BASE::_sim == this){
+    CKT_BASE::_sim = nullptr;
   }else{
   }
 }
@@ -301,6 +324,7 @@ static void map_user_nodes(CARD_LIST* scope)
  */
 void SIM_DATA::init(CARD_LIST* scope)
 {
+  CKT_BASE::_sim = this;
   assert(OPT::connect_rules);
   assert(scope);
   if (scope == &CARD_LIST::card_list) {
@@ -434,6 +458,9 @@ void SIM_DATA::unalloc_vectors()
   _ac = nullptr;
   delete [] _noise;
   _noise = nullptr;
+  if(_vdc){
+  }else{
+  }
 }
 /*--------------------------------------------------------------------------*/
 /* uninit: undo all the allocation associated with any simulation
@@ -451,13 +478,17 @@ void SIM_DATA::uninit()
     delete [] _nm;
     _nm = nullptr;
   }else{
-    assert(_acx.size() == 0);
-    assert(_aa.size() == 0);
+    // assert(_acx.size() == 0);
+    // assert(_aa.size() == 0);
     assert(!_nstat);
     assert(!_nm);
   }
   _has_op = s_NONE;
 }
+/*--------------------------------------------------------------------------*/
+BSMATRIX<double> SIM_DATA::_aa;
+BSMATRIX<double>& SIM_DATA::_lu(SIM_DATA::_aa);
+BSMATRIX<COMPLEX> SIM_DATA::_acx;
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 // vim:ts=8:sw=2:noet:

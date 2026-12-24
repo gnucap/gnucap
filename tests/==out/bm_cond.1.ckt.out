@@ -8,6 +8,8 @@
 v1 ( 1 0 )  DC  1.  AC  10.
 r1 ( 1 2 )  DC  2.K  AC  1.K
 r2 ( 2 0 )  1.K
+.print dc v 1 2 
+.print ac v 1 2 
 .dc 
 .ac 
 .dc 

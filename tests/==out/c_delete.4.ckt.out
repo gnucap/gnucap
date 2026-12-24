@@ -25,6 +25,7 @@ r1 ( 1 2 )  1.K
 .ends aa
 x1 ( 1 2 3 )  aa 
 v1 ( 1 0 )  DC  1.
+.print op v(nodes) 
 .op 
 .subckt aa ( a b c )
 r1 ( a b )  1.
@@ -36,6 +37,7 @@ r1 ( 1 2 )  1.K
 .ends aa
 x1 ( 1 2 3 )  aa 
 v1 ( 1 0 )  DC  1.
+.print op v(nodes) 
 .op 
 .delete r1.bb 
         ^ ? no match
@@ -49,6 +51,7 @@ r1 ( 1 2 )  1.K
 .ends aa
 x1 ( 1 2 3 )  aa 
 v1 ( 1 0 )  DC  1.
+.print op v(nodes) 
 .op 
 .subckt aa ( a b c )
 x1 ( a b )  bb 
@@ -58,4 +61,5 @@ r1 ( 1 2 )  1.K
 .ends aa
 x1 ( 1 2 3 )  aa 
 v1 ( 1 0 )  DC  1.
+.print op v(nodes) 
 .op 

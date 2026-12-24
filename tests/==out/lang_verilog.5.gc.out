@@ -1,5 +1,5 @@
  wireww; // no match
- ^ ? wireww: no match
+ ^ ? wireww: no match in verilog language
 module test (.p(x),.q(y));
    electrical x, y;
    inout x;

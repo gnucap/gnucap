@@ -44,9 +44,11 @@ private:
 public:
   explicit COMMON_SWITCH(int c=0) 
     :COMMON_COMPONENT(c), _ic(_UNKNOWN) {}
-  bool operator==(const COMMON_COMPONENT&)const override;
   COMMON_COMPONENT* clone()const override{return new COMMON_SWITCH(*this);}
   std::string name()const override	 {untested(); return "switch";}
+
+//  int compare(const COMMON&)const override;
+//  bool has_less()const override;
 
   bool		param_is_printable(int)const override;
   std::string	param_name(int)const override;
@@ -94,7 +96,6 @@ protected: // override virtual
 protected:
   const ELEMENT* _input;
 private:
-  double	_in[OPT::_keep_time_steps];
   state_t	_state[OPT::_keep_time_steps];
 };
 /*--------------------------------------------------------------------------*/
@@ -189,12 +190,6 @@ double const MODEL_SWITCH::_default_vt = 0.;
 double const MODEL_SWITCH::_default_vh = 0.;
 double const MODEL_SWITCH::_default_ron = 1.;
 double const MODEL_SWITCH::_default_roff = 1e12;
-/*--------------------------------------------------------------------------*/
-bool COMMON_SWITCH::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_SWITCH* p = dynamic_cast<const COMMON_SWITCH*>(&x);
-  return p && COMMON_COMPONENT::operator==(x);
-}
 /*--------------------------------------------------------------------------*/
 bool COMMON_SWITCH::param_is_printable(int i)const
 {
@@ -381,7 +376,6 @@ SWITCH_BASE::SWITCH_BASE(COMMON_COMPONENT* c)
   :ELEMENT(c),
    _input(nullptr)
 {
-  std::fill_n(_in, int(OPT::_keep_time_steps), 0.);
   std::fill_n(_state, int(OPT::_keep_time_steps), _UNKNOWN);
 }
 /*--------------------------------------------------------------------------*/
@@ -389,7 +383,6 @@ SWITCH_BASE::SWITCH_BASE(const SWITCH_BASE& p)
   :ELEMENT(p),
    _input(nullptr)
 {
-  notstd::copy_n(p._in, int(OPT::_keep_time_steps), _in);
   notstd::copy_n(p._state, int(OPT::_keep_time_steps), _state);  
 }
 /*--------------------------------------------------------------------------*/
@@ -467,7 +460,7 @@ void SWITCH_BASE::tr_advance()
   assert(m);
   
    _state[1] = _state[0];
-  _y[0].x = _in[1] = _in[0];
+  assert(_y[0].x == _y[1].x);
   
   if (_y[0].x >= m->von) {
     _state[0] = _ON;
@@ -518,7 +511,7 @@ bool SWITCH_BASE::do_tr()
   if (_sim->analysis_is_static()) {
     _y[0].x = (_input)			/* _y[0].x is controlling value */
       ? CARD::probe(_input,"I")		/* current controlled */
-      : n_(IN1).v0() - n_(IN2).v0();	/* voltage controlled */
+      : v0(n_(IN1)) - v0(n_(IN2));	/* voltage controlled */
     
     state_t new_state;
     if (_y[0].x > m->von) {
@@ -569,20 +562,28 @@ TIME_PAIR SWITCH_BASE::tr_review()
   const MODEL_SWITCH* m = prechecked_cast<const MODEL_SWITCH*>(c->model());
   assert(m);
   
-  _in[0] = (_input)
+  _y[0].x = (_input)
     ? CARD::probe(_input,"I")
-    : n_(IN1).v0() - n_(IN2).v0();
+    : v0(n_(IN1)) - v0(n_(IN2));
 
-  double old_dt = _time[0] - _time[1];
-  double old_dv = _in[0] - _in[1];
+  double dt = _dt;
+  if(_sim->_time0 == _time[0]){
+  }else{ untested();
+  }
 
-  if (_state[0] != _ON  &&  old_dv > 0) {
-    double new_dv = m->von - _in[1];
-    double new_dt = old_dt * new_dv / old_dv;
+  assert(_dt == _time[0] - _time[1] || _time[0] == _time[1]);
+  assert(_time[0] == _sim->_time0);
+  double old_dv = _y[0].x - _y[1].x;
+
+  if (_time[0] == _time[1] && old_dv) {
+    _time_by.min_event(0.);
+  }else if (_state[0] != _ON  &&  old_dv > 0) {
+    double new_dv = m->von - _y[1].x;
+    double new_dt = dt * new_dv / old_dv;
     _time_by.min_event(_time[1] + new_dt);
   }else if (_state[0] != _OFF  &&  old_dv < 0) {
-    double new_dv = m->voff - _in[1];
-    double new_dt = old_dt * new_dv / old_dv;
+    double new_dv = m->voff - _y[1].x;
+    double new_dt = dt * new_dv / old_dv;
     _time_by.min_event(_time[1] + new_dt);
   }else{
     assert(_time_by.event() == NEVER);

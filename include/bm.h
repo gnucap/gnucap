@@ -42,10 +42,8 @@ public:
     :COMMON_COMPONENT(p), _value(p._value) { }
 		~EVAL_BM_BASE() {}
 protected: // override virtual
-  virtual COMMON_COMPONENT* clone()const override {return new EVAL_BM_BASE(*this); }
-  bool operator==(const COMMON_COMPONENT&)const override;
-  // bool operator<(const COMMON_COMPONENT&)const override;
-  int compare(const COMMON_COMPONENT&)const override;
+  virtual COMMON_COMPONENT* clone()const override {untested(); return new EVAL_BM_BASE(*this); }
+  int compare(const COMMON&)const override;
   // bool has_less()const override;
   bool use_obsolete_callback_parse()const override	{return true;}
   bool use_obsolete_callback_print()const override	{ return true;}
@@ -98,16 +96,7 @@ inline bool EVAL_BM_BASE::parse_params_obsolete_callback(CS& cmd)
   }
 }
 /*--------------------------------------------------------------------------*/
-inline bool EVAL_BM_BASE::operator==(COMMON_COMPONENT const& x) const
-{
-  auto p = dynamic_cast<const EVAL_BM_BASE*>(&x);
-  bool rv = p
-    && _value == p->_value
-    && COMMON_COMPONENT::operator==(x);
-  return rv;
-}
-/*--------------------------------------------------------------------------*/
-inline int EVAL_BM_BASE::compare(COMMON_COMPONENT const& x) const
+inline int EVAL_BM_BASE::compare(COMMON const& x) const
 {
   if(this == &x){
     return 0;
@@ -146,9 +135,7 @@ protected:
   double	uic(double x)const	{return (_sim->uic_now()) ? _ic : x;}
   double	ioffset(double x)const	{return uic(x) + _ioffset;}	
 public: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
-  bool		operator<(const COMMON_COMPONENT&)const override;
-  int		compare(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   //bool	has_less()const override;
   //COMPONENT_COMMON* clone()const;	//COMPONENT_COMMON=0
   bool		has_tr_eval()const override	{ return true;}
@@ -180,8 +167,7 @@ public:
   explicit      EVAL_BM_VALUE(int c=0) :EVAL_BM_ACTION_BASE(c) {}
 		~EVAL_BM_VALUE()	{}
 private: // override virtual
-  bool		operator==(const COMMON_COMPONENT&)const override;
-  bool		operator<(const COMMON_COMPONENT&)const override;
+  // int	compare(const COMMON&)const override;
   bool		has_less()const override { return true;}
   COMMON_COMPONENT* clone()const override {return new EVAL_BM_VALUE(*this);}
   void		print_common_obsolete_callback(OMSTREAM&, LANGUAGE*)const override;

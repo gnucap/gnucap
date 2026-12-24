@@ -6,5 +6,6 @@ module test (.a(a));
 endmodule // test
 
 test #() t (.a(a));
+print op v(nodes);
 #           v(a)      
  27.        2.7183    

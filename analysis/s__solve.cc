@@ -167,17 +167,17 @@ void SIM::advance_time(void)
 	double dtdt = (_sim->_time0 - time1) / (time1 - time2);
 	trace4("", _sim->_time0, time1, time2, dtdt);
 	if (dtdt <= OPT::predictor) {//42094 // normal prediction
-	  for (int ii=1; ii <= _sim->_total_nodes; ++ii) {
+	  for (int ii=1; ii < _sim->matrix_nodes(); ++ii) {
 	    double vt2 = _sim->_v0[ii];
 	    double vt1 = _sim->_vt1[ii];
 	    double vt0 = vt1 + (vt1 - vt2) * dtdt;
 	    _sim->_v0[ii] = vt0;
 	  }
 	}else{//353 // long shot, large step follows small step
-	  std::copy_n(_sim->_vt1, _sim->_total_nodes+1, _sim->_v0);
+	  std::copy_n(_sim->_vt1, _sim->matrix_nodes(), _sim->_v0);
 	}
       }else{//847 // first step, no history
-	std::copy_n(_sim->_vt1, _sim->_total_nodes+1, _sim->_v0);
+	std::copy_n(_sim->_vt1, _sim->matrix_nodes(), _sim->_v0);
       }
       if(OPT::traceadv){
 	if(is_step_event()){
@@ -192,7 +192,7 @@ void SIM::advance_time(void)
     }else{//767 // moving backward
       /* don't save voltages.  They're wrong! */
       /* instead, restore a clean start for iteration */
-      std::copy_n(_sim->_vt1, _sim->_total_nodes+1, _sim->_v0);
+      std::copy_n(_sim->_vt1, _sim->matrix_nodes(), _sim->_v0);
       _scope->tr_regress();
     }
   }else{//6771 // initial DCOP

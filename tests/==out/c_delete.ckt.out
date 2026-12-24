@@ -10,6 +10,7 @@ L ( 3 4 )  5.
 C1 ( 4 0 )  5.
 C2 ( 4 5 )  5.
 C3 ( 5 0 )  2.
+.print op v(nodes) 
 >>>>>.op 
 #           v(1)       v(2)       v(3)       v(4)       v(5)      
  27.        0.99999    0.42857    0.28571    0.28571    0.        
@@ -23,6 +24,7 @@ R32 ( 3 0 )  2.
 C1 ( 4 0 )  5.
 C2 ( 4 5 )  5.
 C3 ( 5 0 )  2.
+.print op v(nodes) 
 .op 
 >>>>>.print op v(nodes) 
 >>>>>.op 
@@ -36,7 +38,9 @@ R2 ( 2 0 )  1.
 C1 ( 4 0 )  5.
 C2 ( 4 5 )  5.
 C3 ( 5 0 )  2.
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
 >>>>>.print op v(nodes) 
 >>>>>.op 
@@ -52,8 +56,11 @@ R2 ( 2 0 )  1.
 C1 ( 4 0 )  5.
 C2 ( 4 5 )  5.
 C3 ( 5 0 )  2.
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
 >>>>>.print op v(nodes) 
 >>>>>.status notime 
@@ -70,9 +77,13 @@ dctran density=50.0%, ac density=50.0%
 V1 ( 1 0 )  DC  1.
 R1 ( 1 2 )  1.
 R2 ( 2 0 )  1.
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
 >>>>>.print op v(nodes) 
 >>>>>.op 
@@ -82,10 +93,15 @@ R2 ( 2 0 )  1.
 >>>>>.list 
 V1 ( 1 0 )  DC  1.
 R1 ( 1 2 )  1.
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
 >>>>>.print op v(nodes) 
 >>>>>.op 
@@ -94,11 +110,17 @@ R1 ( 1 2 )  1.
 >>>>>.delete r* 
 >>>>>.list 
 V1 ( 1 0 )  DC  1.
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
+.print op v(nodes) 
 .op 
 >>>>>.print op v(nodes) 
 >>>>>.op 

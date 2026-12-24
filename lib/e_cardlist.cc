@@ -744,6 +744,7 @@ void CARD_LIST::map_subckt_nodes(const CARD* model, const CARD* owner)
       assert(dynamic_cast<MODEL_CARD*>(*ci)
 	   ||dynamic_cast<DEV_COMMENT*>(*ci)
 	   ||dynamic_cast<NODE*>(*ci)
+	   ||dynamic_cast<DEV_DOT*>(*ci) // BUG?
 	   ||dynamic_cast<CMD*>(*ci));
     }
   }

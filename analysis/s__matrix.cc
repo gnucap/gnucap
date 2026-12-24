@@ -409,13 +409,12 @@ struct set_solver{
   BSMATRIX_SOLVER<double>* _aa_solver{nullptr};
   BSMATRIX_SOLVER<COMPLEX>* _acx_solver{nullptr};
   set_solver(){
-    SIM_DATA* sim = CKT_BASE::_sim;
-    assert(sim); // link order..
-    _aa_solver = new LU_COPY<double>(sim->_aa);
-    _acx_solver = new LU_INPLACE<COMPLEX>(sim->_acx);
+    // SIM_DATA* sim = CKT_BASE::_sim;
+    _aa_solver = new LU_COPY<double>(SIM_DATA::_aa);
+    _acx_solver = new LU_INPLACE<COMPLEX>(SIM_DATA::_acx);
 
-    sim->_aa.set_solver(_aa_solver);
-    sim->_acx.set_solver(_acx_solver);
+    SIM_DATA::_aa.set_solver(_aa_solver);
+    SIM_DATA::_acx.set_solver(_acx_solver);
   }
   ~set_solver(){
     SIM_DATA* sim = CKT_BASE::_sim;

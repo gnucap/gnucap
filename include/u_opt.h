@@ -45,7 +45,7 @@ enum method_t {meUNKNOWN=0,	// no method set
 	       meTRAPEULER,	// alt trap & euler
 	       meNUM_METHODS};	// number of methods (array dimension)
 /*--------------------------------------------------------------------------*/
-inline int compare(method_t a, method_t b)
+inline int compare_(method_t a, method_t b)
 {
   if(a<b){
     return -1;
@@ -170,6 +170,7 @@ public:
   static double vmin;	    // - voltage limit for nonlinear calculations
   static double dtmin;	    // smallest internal step in transient analysis
   static double dtratio;    // ratio of max / min dt in transient analysis
+  static double time_unit;  // time_unit from IEEE1364
   static bool rstray;	    // include stray resistors in models
   static bool cstray;	    // include stray capacitors in models
   static int harmonics;	    // number of harmonics in fourier analysis

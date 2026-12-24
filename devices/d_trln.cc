@@ -50,7 +50,7 @@ private:
   explicit COMMON_TRANSLINE(const COMMON_TRANSLINE& p);
 public:
   explicit COMMON_TRANSLINE(int c=0);
-  bool		operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
   COMMON_COMPONENT* clone()const override {return new COMMON_TRANSLINE(*this);}
 
   void		set_param_by_index(int, std::string&, int)override;
@@ -93,6 +93,7 @@ private: // override virtual
   void		precalc_last()override;
   void		tr_iwant_matrix()override;
   void		tr_begin()override;
+  void		tr_restore()override;
   void		dc_advance()override;
   void		tr_advance()override;
   void		tr_regress()override;
@@ -122,12 +123,12 @@ private:
 inline bool DEV_TRANSLINE::tr_needs_eval()const
 {
   assert(!is_q_for_eval());
-  return (_if0!=_if1 || _ir0!=_ir1);
+  return false;
 }
 /*--------------------------------------------------------------------------*/
 inline double DEV_TRANSLINE::tr_involts()const
 {
-  return dn_diff(n_(IN1).v0(), n_(IN2).v0());
+  return dn_diff(v0(n_(IN1)), v0(n_(IN2)));
 }
 /*--------------------------------------------------------------------------*/
 inline double DEV_TRANSLINE::tr_involts_limited()const
@@ -193,7 +194,7 @@ COMMON_TRANSLINE::COMMON_TRANSLINE(const COMMON_TRANSLINE& p)
   }
 }
 /*--------------------------------------------------------------------------*/
-bool COMMON_TRANSLINE::operator==(const COMMON_COMPONENT& x)const
+int COMMON_TRANSLINE::compare(const COMMON& x)const
 {
   const COMMON_TRANSLINE* p = dynamic_cast<const COMMON_TRANSLINE*>(&x);
   bool rv = p
@@ -207,14 +208,15 @@ bool COMMON_TRANSLINE::operator==(const COMMON_COMPONENT& x)const
     && f == p->f
     && nl == p->nl
     && icset == p->icset
-    && COMMON_COMPONENT::operator==(x);
+    && !COMMON_COMPONENT::compare(x);
   if (rv) {
     for (int i=0; i<NUM_INIT_COND; ++i) {
       rv &= ic[i] == p->ic[i];
     }
   }else{
   }
-  return rv;
+  assert(!has_less());
+  return !rv;
 }
 /*--------------------------------------------------------------------------*/
 void COMMON_TRANSLINE::set_param_by_index(int I, std::string& Value, int Offset)
@@ -403,6 +405,17 @@ void DEV_TRANSLINE::tr_begin()
   _time_by.min_dt_estimate(c->real_td);
 }
 /*--------------------------------------------------------------------------*/
+void DEV_TRANSLINE::tr_restore()
+{
+  ELEMENT::tr_restore();
+  const COMMON_TRANSLINE* c=prechecked_cast<const COMMON_TRANSLINE*>(common());
+  assert(c);
+  _forward.reinit(_sim->_time0);
+  _reflect.reinit(_sim->_time0);
+  _time_by.reset();
+  _time_by.min_dt_estimate(c->real_td);
+}
+/*--------------------------------------------------------------------------*/
 /* before anything else .. see what is coming out
  * _if0 = output current ..
  * The "wave" class stores voltages, but we need currents,
@@ -416,6 +429,12 @@ void DEV_TRANSLINE::dc_advance()
   assert(c);
   _if0 = _forward.v_out(_sim->_time0).f0/c->real_z0;
   _ir0 = _reflect.v_out(_sim->_time0).f0/c->real_z0;
+  if (!conchk(_if0, _if1, OPT::abstol, OPT::reltol*.01)
+       || !conchk(_ir0, _ir1, OPT::abstol, OPT::reltol*.01)) {
+    q_load();
+  }else{
+  }
+  q_accept();
 }
 void DEV_TRANSLINE::tr_advance()
 {
@@ -424,6 +443,12 @@ void DEV_TRANSLINE::tr_advance()
   assert(c);
   _if0 = _forward.v_out(_sim->_time0).f0/c->real_z0;
   _ir0 = _reflect.v_out(_sim->_time0).f0/c->real_z0;
+  if (!conchk(_if0, _if1, OPT::abstol, OPT::reltol*.01)
+       || !conchk(_ir0, _ir1, OPT::abstol, OPT::reltol*.01)) {
+    q_load();
+  }else{
+  }
+  q_accept();
 }
 void DEV_TRANSLINE::tr_regress()
 {
@@ -432,6 +457,12 @@ void DEV_TRANSLINE::tr_regress()
   assert(c);
   _if0 = _forward.v_out(_sim->_time0).f0/c->real_z0;
   _ir0 = _reflect.v_out(_sim->_time0).f0/c->real_z0;
+  if (!conchk(_if0, _if1, OPT::abstol, OPT::reltol*.01)
+       || !conchk(_ir0, _ir1, OPT::abstol, OPT::reltol*.01)) {
+    q_load();
+  }else{
+  }
+  q_accept();
 }
 /*--------------------------------------------------------------------------*/
 /* usually nothing, always converged.  It is all done in advance and accept.
@@ -442,11 +473,6 @@ bool DEV_TRANSLINE::do_tr()
 {
   // code to deal with short lines goes here.
   //if (_if0 != _if1  ||  _ir0 != _ir1) { untested();
-  if (!conchk(_if0, _if1, OPT::abstol, OPT::reltol*.01)
-       || !conchk(_ir0, _ir1, OPT::abstol, OPT::reltol*.01)) {
-    q_load();
-  }else{
-  }
   assert(converged());
   return true;
 }
@@ -469,7 +495,6 @@ void DEV_TRANSLINE::tr_load()
  */
 TIME_PAIR DEV_TRANSLINE::tr_review()
 {
-  q_accept();
   const COMMON_TRANSLINE* c=prechecked_cast<const COMMON_TRANSLINE*>(common());
   assert(c);
   assert(_time_by.dt_estimate() == c->real_td);

@@ -91,6 +91,7 @@ double sweep_fix(CS& cmd, const CARD *brh)
 /*--------------------------------------------------------------------------*/
 void modify_fault(CS& cmd, WHATTODO command, CARD_LIST* scope)
 {
+  assert(CKT_BASE::_sim);
   CKT_BASE::_sim->uninit();
   while (cmd.is_alpha()) {
     size_t mark = cmd.cursor();
@@ -160,7 +161,10 @@ public:
       faultstack.back().restore();
       faultstack.pop_back();
     }
-    _sim->uninit();
+    if(_sim){
+      _sim->uninit();
+    }else{
+    }
   }
 } p4;
 DISPATCHER<CMD>::INSTALL d4(&command_dispatcher, "unfault", &p4);

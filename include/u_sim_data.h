@@ -1,5 +1,6 @@
 /*$Id: u_sim_data.h  $ -*- C++ -*-
  * Copyright (C) 2009 Albert Davis
+ *               2024-2026 Felix Salfelder
  * Author: Albert Davis <aldavis@gnu.org>
  *
  * This file is part of "Gnucap", the Gnu Circuit Analysis Package
@@ -19,7 +20,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
  * 02110-1301, USA.
  *------------------------------------------------------------------
- * real base for anything to do with a circuit
+ * simulation data
  */
 //testing=obsolete
 #ifndef U_SIM_DATA_H
@@ -28,7 +29,9 @@
 #include "l_compar.h"
 #include "u_event.h"
 #include "u_opt.h"
+#include "u_node.h"
 #include "m_matrix_solver.h"
+#include "c_comand.h"
 /*--------------------------------------------------------------------------*/
 // external
 class WAVE;
@@ -39,43 +42,43 @@ class CKT_BASE;
 /*--------------------------------------------------------------------------*/
 enum TRI_STATE {tsNO=0, tsYES=1, tsBAD=-1};
 /*--------------------------------------------------------------------------*/
-struct INTERFACE SIM_DATA {
-  double _time0;	/* time now */
-  double _freq;		/* AC frequency to analyze at (Hertz) */
-  double _damp;		/* Newton-Raphson damping coefficient actual */
-  double _dtmin;	/* min internal step size */
-  double _genout;	/* tr dc input to circuit (generator) */
-  bool   _bypass_ok;	/* flag: ok to bypass model evaluation */
-  bool	_fulldamp; 	/* flag: big iter. jump. use full (min) damp */
-  double _last_time;	/* time at which "volts" is valid */
-  bool _freezetime;	/* flag: don't advance stored time */
-  int _iter[iCOUNT];
-  int _user_nodes;
-  int _subckt_nodes;
-  int _model_nodes;
-  int _total_nodes;
-  COMPLEX _jomega;	/* AC frequency to analyze at (radians) */
-  bool _limiting;	/* flag: node limiting */
-  double _vmax;
-  double _vmin;
-  bool _uic;		/* flag: use initial conditions (spice-like) */
-  TRI_STATE _inc_mode;	/* flag: make incremental changes (3 state) */
-  SIM_MODE _mode;	/* simulation type (AC, DC, ...) */
-  SIM_PHASE _phase;	/* phase of simulation (iter, init-dc,) */
-  int	*_nm;		/* node map (external to internal)	*/
-  double *_i;		/* dc-tran current (i) vector		*/
-  double *_v0;		/* dc-tran voltage, new			*/
-  double *_vt1;		/* dc-tran voltage, 1 time ago		*/
-			/*  used to restore after rejected step	*/
-  COMPLEX *_ac;		/* ac right side			*/
-  COMPLEX *_noise;	/* noise vector				*/
-private:
-  bool _nstat;		/* indicate status, use _vdc?		*/
+class INTERFACE SIM_DATA : public CMD {
 public:
-  double *_vdc;		/* saved dc voltages			*/
-  BSMATRIX<double> _aa;	/* raw matrix for DC & tran */
-  BSMATRIX<double>& _lu;/* alias used in modelgen models */
-  BSMATRIX<COMPLEX> _acx;/* raw & decomposed matrix for AC */
+  double _time0{0.};	/* time now */
+  double _freq{0.};	/* AC frequency to analyze at (Hertz) */
+  double _damp{0.};	/* Newton-Raphson damping coefficient actual */
+  double _dtmin{0.};	/* min internal step size */
+  bool _bypass_ok{true};/* flag: ok to bypass model evaluation */
+  bool _fulldamp{false};/* flag: big iter. jump. use full (min) damp */
+  double _last_time{0.};/* time at which "volts" is valid */
+  bool _freezetime{false};/* flag: don't advance stored time */
+  int _iter[iCOUNT];
+  int _user_nodes{0};
+  int _subckt_nodes{0};
+  int _model_nodes{0};
+  int _total_nodes{0};
+  COMPLEX _jomega{0.,0,};/* AC frequency to analyze at (radians) */
+  bool _limiting{true};	/* flag: node limiting */
+  double _vmax{0};
+  double _vmin{0};
+  bool _uic{false};	/* flag: use initial conditions (spice-like) */
+  TRI_STATE _inc_mode{tsNO};	/* flag: make incremental changes (3 state) */
+  SIM_MODE _mode{s_NONE};	/* simulation type (AC, DC, ...) */
+  SIM_PHASE _phase{p_NONE};	/* phase of simulation (iter, init-dc,) */
+  int	*_nm{nullptr};	/* node map (external to internal)	*/
+  double *_i{nullptr};	/* dc-tran current (i) vector		*/
+  double *_v0{nullptr};	/* dc-tran voltage, new			*/
+  double *_vt1{nullptr};/* dc-tran voltage, 1 time ago		*/
+			/*  used to restore after rejected step	*/
+  COMPLEX *_ac{nullptr};/* ac right side			*/
+  COMPLEX *_noise{nullptr};/* noise vector			*/
+private:
+  bool _nstat{false};	/* indicate status, use _vdc?		*/
+public:
+  double *_vdc{nullptr};/* saved dc voltages			*/
+  static BSMATRIX<double> _aa;	/* raw matrix for DC & tran */
+  static BSMATRIX<double>& _lu;/* alias used in modelgen models */
+  static BSMATRIX<COMPLEX> _acx;/* raw & decomposed matrix for AC */
   EVENT_QUEUE _eq;
   std::deque<CARD*> _explast_q;
   std::deque<CARD*> _loadq;
@@ -83,15 +86,18 @@ public:
   std::deque<CARD*>  _evalq1; /* evaluate queues -- alternate between */
   std::deque<CARD*>  _evalq2; /* build one while other is processed */
   std::deque<CARD*>  _late_evalq; /* eval after everything else */
-  std::deque<CARD*>* _evalq;   /* pointer to evalq to process */
-  std::deque<CARD*>* _evalq_uc;/* pointer to evalq under construction */
-  WAVE *_waves;		/* storage for waveforms "store" command*/
+  std::deque<CARD*>* _evalq{nullptr};/* pointer to evalq to process */
+  std::deque<CARD*>* _evalq_uc{nullptr};/* pointer to evalq under construction */
+  WAVE *_waves{nullptr};      /* storage for waveforms "store" command*/
   SIM_MODE _has_op;
   SIM_DATA();
+  explicit SIM_DATA(SIM_DATA const&);
   ~SIM_DATA();
 private:
-  void expand_last();
+  void do_it(CS&, CARD_LIST*)override {unreachable();}
+  void expand_last()override;
 public:
+  int matrix_nodes()const {return _total_nodes+1;}
   bool is_first_expand() {return !_nstat;}
   void alloc_hold_vectors(CARD_LIST* scope); /* s__init.cc */
   void alloc_vectors();
@@ -172,7 +178,49 @@ public:
   bool exceeds_iteration_limit(OPT::ITL itlnum)const {return(_iter[iSTEP] > OPT::itl[itlnum]);}
   bool uic_now() {return _uic && analysis_is_static() && _time0==0.;}
   SIM_MODE has_op()const {return _has_op;}
+public: // inline node xs
+  double v0(node_t const&)const;
+  COMPLEX vac(node_t const&)const;
+  double& i(node_t& n);
+  // COMPLEX&    iac(node_t& n);
 };
+/*--------------------------------------------------------------------------*/
+inline double SIM_DATA::v0(node_t const& n) const
+{
+  assert(n.m_() >= 0);
+  assert(n.m_() <= matrix_nodes());
+//  assert(!n.m_() || n.n_() || n.root().n_()); root is private.
+//  assert(!n.m_() || n.n_()->m_() == n.m_()); NODE is e_
+  //    //assert(n_()->v0() == NODE::_sim->_v0[m_()]);
+  return _v0[n.m_()];
+}
+/*--------------------------------------------------------------------------*/
+inline COMPLEX SIM_DATA::vac(node_t const& n) const
+{
+  assert(n.m_() >= 0);
+  assert(n.m_() <= matrix_nodes());
+  assert(n.n_());
+  //assert(n_()->m_() == m_());
+  //assert(n_()->vac() == NODE::_ac[m_()]);
+  return _ac[n.m_()];
+}
+/*--------------------------------------------------------------------------*/
+inline double& SIM_DATA::i(node_t& n)
+{
+  assert(n.m_() >= 0);
+  assert(n.m_() <= matrix_nodes());
+  return _i[n.m_()];
+}
+/*--------------------------------------------------------------------------*/
+#if 0
+  COMPLEX&    iac() {untested();
+    assert(n_());
+    assert(n_()->m_() == m_());
+    assert(n_()->iac() == NODE::_ac[m_()]);
+    //return n_()->iac();
+    return NODE::_sim->_ac[m_()];
+  }
+#endif
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 #endif

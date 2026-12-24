@@ -51,7 +51,7 @@ private: // override virtual
   bool	   do_tr()override;
   void	   tr_load()override		{tr_load_shunt(); tr_load_active();}
   void	   tr_unload()override		{untested(); tr_unload_shunt(); tr_unload_active();}
-  double   tr_involts()const override	{untested(); return dn_diff(n_(IN1).v0(), n_(IN2).v0());}
+  double   tr_involts()const override	{untested(); return dn_diff(v0(n_(IN1)), v0(n_(IN2)));}
   double   tr_involts_limited()const override {return volts_limited(n_(IN1),n_(IN2));}
   double   tr_amps()const override	{untested(); return ELEMENT::tr_amps();}
   void	   ac_iwant_matrix()override	{ac_iwant_matrix_shunt(); ac_iwant_matrix_active();}

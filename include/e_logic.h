@@ -44,7 +44,8 @@ protected:
      _real_delay(p._real_delay) {++_count;}
 public:
 		~COMMON_LOGIC()			{--_count;}
-  bool operator==(const COMMON_COMPONENT&)const override;
+  int		compare(const COMMON&)const override;
+  bool		has_less()const override {return true;}
   static  int	count()				{untested();return _count;}
   virtual LOGICVAL logic_eval(const node_l*, int)const	= 0;
 
@@ -63,6 +64,8 @@ public:
   }
   void precalc_first(const PARAM_LIST*)override;
   void precalc_last(const PARAM_LIST*)override;
+protected:
+  PARAMETER<int> const& delay_arg()const {untested(); return _delay;}
 };
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/

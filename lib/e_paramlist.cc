@@ -25,7 +25,7 @@
 /*--------------------------------------------------------------------------*/
 int COMMON_PARAMLIST::_count = -1;
 /*--------------------------------------------------------------------------*/
-int COMMON_PARAMLIST::compare(const COMMON_COMPONENT& x) const
+int COMMON_PARAMLIST::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;

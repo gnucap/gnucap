@@ -59,6 +59,8 @@ v1 ( 1 0 ) generator scale= 1.
 e1 ( 2 0 1 0 ) tanh gain= 5. limit= 5.
 e2 ( 3 0 1 0 ) tanh gain=-5. limit= 3.
 e3 ( 4 0 1 0 ) tanh gain= 4. limit= 3.
+.print dc v nodes 
+.print ac v nodes 
 .dc -2 2 .1 
 .ac 
 .dc 1 

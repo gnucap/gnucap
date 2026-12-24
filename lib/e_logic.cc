@@ -28,23 +28,40 @@
 /*--------------------------------------------------------------------------*/
 int COMMON_LOGIC::_count = -1;
 /*--------------------------------------------------------------------------*/
-bool COMMON_LOGIC::operator==(const COMMON_COMPONENT& x)const
+int COMMON_LOGIC::compare(const COMMON& x)const
 {
-  const COMMON_LOGIC* p = dynamic_cast<const COMMON_LOGIC*>(&x);
-  bool rv = p
-    && _delay == p->_delay
-    && COMMON_COMPONENT::operator==(x);
-  if (rv) {
+  int c;
+  if(this == &x) {
+   return 0;
+  }else if((c = COMMON_COMPONENT::compare(x))) {
+    return c;
   }else{
   }
-  return rv;
+
+  const COMMON_LOGIC* p = prechecked_cast<const COMMON_LOGIC*>(&x);
+  assert(p);
+  if((c = _delay.compare(p->_delay))) {
+    return c;
+  }else{
+    return 0;
+  }
+}
+/*--------------------------------------------------------------------------*/
+static std::string guess(std::string m)
+{
+  size_t s = m.size();
+  if(s && m[0] == '"' && m[s-1] == '"'){
+    return m.substr(1, s-2);
+  }else{
+    return m;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void COMMON_LOGIC::set_param_by_index(int I, std::string& Value, int Offset)
 {
   switch (I) {
   case 0:  _delay = Value; break;
-  case 1:  _modelname = Value; break;
+  case 1:  _modelname = guess(Value); break;
   default:untested(); COMMON_COMPONENT::set_param_by_index(I-2, Value, Offset+2); break;
   }
 }
@@ -100,11 +117,16 @@ void COMMON_LOGIC::precalc_first(PARAM_LIST const* scope)
 /*--------------------------------------------------------------------------*/
 void COMMON_LOGIC::precalc_last(PARAM_LIST const* scope)
 {
-  _delay.e_val(1, scope);
-  const MODEL_LOGIC* m = dynamic_cast<MODEL_LOGIC const*>(model());
-  assert(m);
-  _real_delay = m->delay * _delay;
   COMMON_COMPONENT::precalc_last(scope);
+  _delay.e_val(1, scope);
+  if(has_model()){
+    auto m = dynamic_cast<MODEL_LOGIC const*>(model());
+    assert(m);
+    _real_delay = m->delay;
+  }else{itested();
+    _real_delay = 1.;
+  }
+  _real_delay *= _delay;
 }
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/

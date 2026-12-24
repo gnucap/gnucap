@@ -82,7 +82,11 @@ const std::string CARD::long_label()const
 {
   std::string buffer(short_label());
   for (const CARD* brh = owner();  brh;  brh = brh->owner()) {
-    buffer = brh->short_label() + '.' + buffer;
+    std::string mid = brh->short_label();
+    if(mid.size()) {
+      buffer = mid + '.' + buffer;
+    }else{
+    }
   }
   return buffer;
 }
@@ -296,6 +300,13 @@ const CARD* CARD::rfind_looking_out(const std::string& name)const
   }
 }
 /*--------------------------------------------------------------------------*/
+bool CARD::tr_needs_advance()const
+{
+  bool status = _adv_iter != _sim->_iter[iTOTAL];
+  _adv_iter = _sim->_iter[iTOTAL];
+  return status;
+}
+/*--------------------------------------------------------------------------*/
 TIME_PAIR CARD::tr_review()
 {
   return TIME_PAIR(NEVER,NEVER);
@@ -439,5 +450,6 @@ void CARD::q_expand_last()
 {
   _sim->_explast_q.push_back(this);
 }
+/*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 // vim:ts=8:sw=2:noet:

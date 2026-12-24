@@ -30,23 +30,6 @@
 static EVAL_BM_VALUE p1(CC_STATIC);
 static DISPATCHER<COMMON_COMPONENT>::INSTALL d1(&bm_dispatcher, "value|eval_bm_value", &p1);
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_VALUE::operator==(const COMMON_COMPONENT& x)const
-{
-  const EVAL_BM_VALUE* p = dynamic_cast<const EVAL_BM_VALUE*>(&x);
-  return  p && EVAL_BM_ACTION_BASE::operator==(x);
-}
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_VALUE::operator<(const COMMON_COMPONENT& x)const
-{
-  if(this == &x){
-    return false;
-  }else if(EVAL_BM_ACTION_BASE::operator<(x)){
-    return true;
-  }else{
-    return false;
-  }
-}
-/*--------------------------------------------------------------------------*/
 void EVAL_BM_VALUE::print_common_obsolete_callback(OMSTREAM& o, LANGUAGE* lang)const
 {
  // o << _value;
@@ -95,11 +78,7 @@ public:
   explicit EVAL_BM_SIMPLE (EVAL_BM_VALUE const& b)
     : EVAL_BM_BASE(b) {
   }
-  bool operator==(const COMMON_COMPONENT& x)const override {
-    const EVAL_BM_SIMPLE* p = dynamic_cast<const EVAL_BM_SIMPLE*>(&x);
-    return p && EVAL_BM_BASE::operator==(x);
-  }
-  bool operator<(const COMMON_COMPONENT&x)const override { return compare(x)<0; }
+  // int compare(COMMON const&)const override;
   bool has_less()const override {return true;}
 private:
   EVAL_BM_SIMPLE* clone()const override {
@@ -131,6 +110,8 @@ COMMON_COMPONENT* EVAL_BM_VALUE::deflate()
     // return this; // itested: more numerical noise.
     // use a simpler version
     auto n = new EVAL_BM_SIMPLE(*this);
+    assert(*n != *this);
+    assert(*this != *n);
     assert(n->next_common() == next_common());
     return n;
   }

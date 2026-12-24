@@ -126,7 +126,6 @@ void TRANSIENT::sweep()
   }
   
   first();
-  _sim->_genout = gen();
   
   if (_sim->uic_now()) {//12
     advance_time();
@@ -165,7 +164,6 @@ void TRANSIENT::sweep()
   while (next()) {//63075
     _sim->_bypass_ok = false;
     _sim->_phase = p_TRAN;
-    _sim->_genout = gen();
     _converged = solve(OPT::TRHIGH,_trace);
 
     _accepted = _converged && review();
@@ -398,11 +396,12 @@ bool TRANSIENT::next()
     
     // converged but with more iterations than we like
     if (_sim->exceeds_iteration_limit(OPT::TRLOW)) {//3325
-      if(new_control == scTE){//2583
-      }else if(new_control == scUSER){//616
-      }else if(new_control == scEVENTQ){//54
-      }else if(new_control == scITER_R){//65
-      }else if(new_control == scAMBEVENT){//7
+      if(new_control == scTE){//1583
+      }else if(new_control == scUSER){//612
+      }else if(new_control == scEVENTQ){//46
+      }else if(new_control == scITER_R){//42
+      }else if(new_control == scAMBEVENT){ untested();
+      }else if(new_control == scAMBEVENT+scEVENTQ){//1
       }else{ untested();
       }
       if (old_dt * OPT::trstephold < new_dt) {untested();

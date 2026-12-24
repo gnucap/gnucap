@@ -28,7 +28,7 @@
 /*--------------------------------------------------------------------------*/
 NODE_TYPE::NODE_TYPE(std::string const& name)
   : NODE(name)
-{ untested();
+{itested();
   trace2("NODE_TYPE", name, type_number());
   assert(!_installer);
   set_label(name);
@@ -40,7 +40,7 @@ NODE_TYPE::~NODE_TYPE()
   if (!_installer){
   }else if(_sim) { itested();
     _sim->uninit();
-  }else{ untested();
+  }else{itested();
   }
   delete _installer;
   _installer = nullptr;
@@ -74,8 +74,6 @@ public:
   NODE* deflate()override { untested();
     unreachable();
     return nullptr;
-    // incomplete
-    return new LOGIC_NODE(); // TODO
   }
 }wire;
 DISPATCHER<NODE>::INSTALL d0(&node_dispatcher, "wire", &wire);

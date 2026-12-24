@@ -2,10 +2,14 @@ paramset logic logic;
  .delay=1n; .vmax=5.; .vmin=0.; .unknown=NA( 2.5); .rise=1n; .fall=1n; .rs=100.; .rw=1.G; .thh=0.75; .thl=0.25; .mr=5.; .mf=5.; .over=10k; .tnom=NA( 27.);
 endparamset
 
+paramset logic1 logic;
+ .delay=1n; .vmax=5.; .vmin=0.; .unknown=NA( 2.5); .rise=1n; .fall=1n; .rs=100.; .rw=1.G; .thh=0.75; .thl=0.25; .mr=5.; .mf=5.; .over=10k; .tnom=NA( 27.);
+endparamset
+
 module logic_test (.all(all),.out3(out3),.out2(out2),.out1(out1),.out0(out0),.in(in));
   inv #(.delay(1)) b0 (.out(out0),.in1(in));
-  inv #(.delay(2)) b1 (.out(out1),.in1(in));
-  inv #(.delay(3)) b2 (.out(out2),.in1(in));
+  inv #(.delay(2),.model(logic)) b1 (.out(out1),.in1(in));
+  inv #(.delay(3),.model(logic1)) b2 (.out(out2),.in1(in));
   inv #(.delay(4)) b3 (.out(out3),.in1(in));
   nand #(.delay(1)) a (.out(all),.in1(out0),.in2(out1),.in3(out2),.in4(out3));
 endmodule // logic_test
@@ -25,7 +29,7 @@ endmodule // main
 
 m.t1.b0: can't find subckt: logicinv1, forcing digital
 m.t1.b1: can't find subckt: logicinv1, forcing digital
-m.t1.b2: can't find subckt: logicinv1, forcing digital
+m.t1.b2: can't find subckt: logic1inv1, forcing digital
 m.t1.b3: can't find subckt: logicinv1, forcing digital
 m.t1.a: can't find subckt: logicnand4, forcing digital
 m.c1.i0: can't find subckt: logicnand2, forcing digital
@@ -35,7 +39,7 @@ m.c1.i0: can't find subckt: logicinv1, forcing digital
 m.c1.i0: can't find subckt: logicinv1, forcing digital
 #Time       l(a)       l(b)       l(c)       l(d)       l(e)       v(en)      control(0)
  0.         3.         0.         0.         0.         0.         0.         1.        
- 1.E-9      3.         0.         0.         0.         0.         5.         7.        
+ 1.E-9      3.         0.         0.         0.         0.         5.         2.        
  2.E-9      3.         0.         0.         0.         0.         5.         6.        
  6.E-9      3.         1.         1.         1.         1.         5.         2.        
  7.E-9      3.         1.         1.         1.         3.         5.         2.        

@@ -362,7 +362,6 @@ bool DEV_INDUCTANCE::do_tr()
     assert(converged());
   }
   store_values();
-  q_load();
   
   // i is really voltage ..
   // _i[0].x = current, _i[0].f0 = voltage, _i[0].f1 = ohms
@@ -379,6 +378,15 @@ bool DEV_INDUCTANCE::do_tr()
     _m0.c0 =  _loss0 * _loss0 * _i[0].c0();
   }
 
+  if (using_tr_eval()) {
+    q_load();
+  }else if(_m0.c1 != _m1.c1 && _sim->is_advance_or_first_iteration()){
+    q_load();
+  }else if(_m0.c0 != _m1.c0){
+    q_load();
+  }else{
+  }
+
   return converged();
 }
 /*--------------------------------------------------------------------------*/
@@ -388,7 +396,7 @@ bool DEV_MUTUAL_L::do_tr_last()
   double l2 = _input->_y[0].f1;
   _lm = value() * sqrt(l1 * l2);
 
-  _y[0].x = n_(OUT1).v0() - n_(OUT2).v0(); // really current
+  _y[0].x = v0(n_(OUT1)) - v0(n_(OUT2)); // really current
   _y[0].f1 = -_lm;
   _y[0].f0 = _y[0].x * _y[0].f1;	   // flux = I * L
   trace3("", _y[0].x, _y[0].f0, _y[0].f1);
@@ -400,7 +408,7 @@ bool DEV_MUTUAL_L::do_tr_last()
   _m0.c0 = -_loss0 * _loss0 * _i[0].c0();
   trace3("", _m0.x, _m0.c0, _m0.c1);
 
-  _yf[0].x = n_(OUT1).v0();
+  _yf[0].x = v0(n_(OUT1));
   _yf[0].f1 = -_lm;
   _yf[0].f0 = _yf[0].x * _yf[0].f1;
   trace3("", _yf[0].x, _yf[0].f0, _yf[0].f1);
@@ -410,7 +418,7 @@ bool DEV_MUTUAL_L::do_tr_last()
   trace3("", _if[0].x, _if[0].f0, _if[0].f1);
   _mf0_c0 = -_loss0 * _loss0 * _if[0].c0();
   
-  _yr[0].x = n_(OUT2).v0();
+  _yr[0].x = v0(n_(OUT2));
   _yr[0].f1 = -_lm;
   _yr[0].f0 = _yr[0].x * _yr[0].f1;
   trace3("", _yr[0].x, _yr[0].f0, _yr[0].f1);
@@ -427,7 +435,13 @@ bool DEV_MUTUAL_L::do_tr_last()
 void DEV_INDUCTANCE::tr_load()
 {
   if (!_c_model) {
-    tr_load_passive();
+    if( !_sim->is_inc_mode()){//4294
+      tr_load_shunt(n_(OUT1), n_(OUT2), &_m0.c1, &_m1.c1);
+    }else if(using_tr_eval() || _sim->is_advance_or_first_iteration()){//62127
+      tr_load_shunt(n_(OUT1), n_(OUT2), &_m0.c1, &_m1.c1);
+    }else{//5663
+    }
+    tr_load_source(n_(OUT1), n_(OUT2),&_m0.c0, &_m1.c0);
   }else{
     tr_load_inode();
     tr_load_diagonal_point(n_(IN1), &_m0.c1, &_m1.c1);
@@ -460,7 +474,7 @@ double DEV_INDUCTANCE::tr_input()const
   if (!_c_model) {
     return _m0.c0 + _m0.c1 * tr_involts();
   }else{
-    return n_(IN1).v0();
+    return v0(n_(IN1));
   }
 }
 /*--------------------------------------------------------------------------*/
@@ -469,7 +483,7 @@ double DEV_INDUCTANCE::tr_input_limited()const
   if (!_c_model) {
     return _m0.c0 + _m0.c1 * tr_involts_limited();
   }else{
-    return n_(IN1).v0();
+    return v0(n_(IN1));
   }
 }
 /*--------------------------------------------------------------------------*/
@@ -478,7 +492,7 @@ double DEV_INDUCTANCE::tr_amps()const
   if (!_c_model) {
     return fixzero((_m0.c1 * tr_involts() + _m0.c0), _m0.c0);
   }else{
-    return _loss0 * n_(IN1).v0();
+    return _loss0 * v0(n_(IN1));
   }
 }
 /*--------------------------------------------------------------------------*/
@@ -538,7 +552,7 @@ COMPLEX DEV_INDUCTANCE::ac_amps()const
   if (!_c_model) {
     return (ac_involts() * _acg);
   }else{
-    return  _loss0 * n_(IN1).vac();
+    return  _loss0 * _sim->vac(n_(IN1));
   }
 }
 /*--------------------------------------------------------------------------*/

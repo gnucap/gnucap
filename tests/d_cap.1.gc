@@ -19,5 +19,6 @@ R1 p a 1
 R1 p b 1
 R1 p c 1
 
-.print tran v(a b c) method(mm.*)
+.print tran v(a b c) method(mm.*) iter(0) control(0)
 .tran 1
+.status notime

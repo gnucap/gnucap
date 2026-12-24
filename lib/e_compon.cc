@@ -41,12 +41,11 @@ static void check_pool_consistency()
 }
 /*--------------------------------------------------------------------------*/
 COMMON_COMPONENT::COMMON_COMPONENT(const COMMON_COMPONENT& p)
-  :CKT_BASE(p),
+  :COMMON(p),
    _modelname(p._modelname),
-   _model(p._model),
-   _attach_count(0)
+   _model(p._model)
 {
-  attach_next(p._next);
+  attach_next(p._next_common);
   if(_model){
     _model->inc_refs();
   }else{
@@ -54,10 +53,9 @@ COMMON_COMPONENT::COMMON_COMPONENT(const COMMON_COMPONENT& p)
 }
 /*--------------------------------------------------------------------------*/
 COMMON_COMPONENT::COMMON_COMPONENT(int c)
-  :CKT_BASE(),
+  :COMMON(c),
    _modelname(),
-   _model(nullptr),
-   _attach_count(c)
+   _model(nullptr)
 {
 }
 /*--------------------------------------------------------------------------*/
@@ -66,10 +64,10 @@ COMMON_COMPONENT::~COMMON_COMPONENT()
   trace1("common,destruct", _attach_count);
   if(_attach_count == 0){
     // not attached to anything.
-  }else if(_attach_count == CC_STATIC) { itested();
+  }else if(_attach_count == CC_STATIC) {
     // static, not attached to anything.
     unlink_common(this);
-  }else if(_attach_count > CC_STATIC) {
+  }else if(_attach_count > CC_STATIC) {itested();
     // static, still attached to another common
     // the other is static (presumably), but
     // there seems no way to influence destruction order
@@ -78,131 +76,6 @@ COMMON_COMPONENT::~COMMON_COMPONENT()
   }
   detach_next();
   attach((MODEL_CARD*)nullptr);
-  assert(!_next);
-}
-/*--------------------------------------------------------------------------*/
-void COMMON_COMPONENT::attach_common(COMMON_COMPONENT*c, COMMON_COMPONENT**to)
-{
-  assert(to);
-  trace2("attach", c, *to);
-
-  if (c == *to) {
-    // The new and old are the same object.  Do nothing.
-  }else if (!c) {
-    // There is no new common.  probably a simple element
-    detach_common(to);
-  }else if (!*to) {
-    // No old one, but have a new one.
-    unique_common(&c);
-    ++(c->_attach_count);
-    trace1("++1", c->_attach_count);
-    *to = c;
-  }else if (*c != **to) {
-    // They are different, usually by edit.
-    unique_common(&c);
-    assert(c != *to);
-    assert(*c != **to);
-    detach_common(to);
-    ++(c->_attach_count);
-    trace1("++2", c->_attach_count);
-    *to = c;
-  }else if (c->_attach_count == 0) {
-    // The new and old are identical.
-    // Use the old one.
-    // The new one is not used anywhere, so throw it away.
-    trace1("delete", c->_attach_count);    
-    delete c;
-  }else if (c->_attach_count == CC_STATIC) { untested();
-    // need to cleanup anyway.
-    c->detach_next();
-  }else{untested();
-    trace2("identical", c->_attach_count, *to);
-    assert(!c->has_less());
-    // The new and old are identical.
-    // Use the old one.
-    // The new one is also used somewhere else, so keep it.
-  }
-}
-/*--------------------------------------------------------------------------*/
-void COMMON_COMPONENT::detach_common(COMMON_COMPONENT** from)
-{
-  trace1("detach", *from);
-  assert(from);
-  if (*from) {
-    assert((**from)._attach_count > 0);
-    --((**from)._attach_count);
-    trace1("--", (**from)._attach_count);
-    if ((**from)._attach_count == 0) {
-      trace1("delete", (**from)._attach_count);
-      unlink_common(*from);
-      delete *from;
-    }else if ((**from)._attach_count == CC_STATIC) {
-      trace1("cleanup", (**from)._attach_count);
-      (*from)->detach_next();
-    }else{
-      trace1("nodelete", (**from)._attach_count);
-    }
-    *from = nullptr;
-  }else{
-  }
-}
-/*--------------------------------------------------------------------------*/
-void COMMON_COMPONENT::unique_common(COMMON_COMPONENT**c)
-{
-  assert(c);
-  assert(*c);
-
-  COMMON_COMPONENT* d = *c;
-
-  int ac = (*c)->_attach_count;
-  trace1("unique_common", (*c)->_attach_count);
-
-  if(!(*c)->has_less()){
-  }else if(ac == 0){
-    d = COMMON_COMPONENT::_commons[*c];
-    if(d == *c){
-      // assert(d->_attach_count);
-    }else{ // 70566
-      // using d which is attached to sth else.
-      // c is no longer needed.
-      assert(d->_attach_count);
-      delete *c;
-      *c = d;
-    }
-  }else if(ac == CC_STATIC){
-    d = COMMON_COMPONENT::_commons[*c];
-    // assert(d == *c); //no. multiple static COMMON_PARAMLIST..
-  }else if(ac > CC_STATIC){
-  }else{
-    assert(*c == COMMON_COMPONENT::_commons[*c]);
-    assert(d->_attach_count);
-  }
-
-#if 0
-  if(d != *c){
-    assert(!(*d < **c) || !(*d == **c));
-    assert(!(**c < *d) || !(*d == **c));
-    assert(!(**c < *d && *d < **c) || (*d == **c));
-    assert(*d == **c);
-  }else{
-    assert(*d == **c);
-  }
-#endif
-
-}
-/*--------------------------------------------------------------------------*/
-void COMMON_COMPONENT::unlink_common(COMMON_COMPONENT*c)
-{
-  trace1("unlink", c->_attach_count);
-  assert(c->_attach_count == 0
-       ||c->_attach_count == CC_STATIC);
-  if(c->has_less()){
-    assert(COMMON_COMPONENT::_commons.size());
-    size_t howmany = COMMON_COMPONENT::_commons.unlink(c);
-    (void) howmany;
-    assert(howmany);
-  }else{
-  }
 }
 /*--------------------------------------------------------------------------*/
 COMMON_COMPONENT& COMMON_COMPONENT::attach(const MODEL_CARD* m)
@@ -409,17 +282,17 @@ void COMMON_COMPONENT::precalc_first_chain(PARAM_LIST const* p)
 {
   assert(p);
 
-  if(!_next){
-  }else if(_next->params()){
+  if(!has_next()){
+  }else if(next_common()->params()){
     // depth first.
-    COMMON_COMPONENT* c = _next->mutable_clone();
+    COMMON_COMPONENT* c = next_common()->mutable_clone();
     assert(c);
     try {
       c->precalc_first_chain(p);
       attach_next(c);
-      _next->params()->set_verilog(p->is_verilog());
-      _next->params()->set_try_again(p);
-      p = _next->params();
+      next_common()->params()->set_verilog(p->is_verilog());
+      next_common()->params()->set_try_again(p);
+      p = next_common()->params();
       assert(p);
     }catch (Exception const& e) { untested();
       attach_next(c);
@@ -435,17 +308,17 @@ void COMMON_COMPONENT::precalc_last_chain(PARAM_LIST const* p)
 {
   assert(p);
 
-  if(!_next){
-  }else if(_next->params()){
+  if(!has_next()){
+  }else if(next_common()->params()){
     // depth first.
-    COMMON_COMPONENT* c = _next->mutable_clone();
+    COMMON_COMPONENT* c = next_common()->mutable_clone();
     assert(c);
     try {
       c->precalc_last_chain(p);
       attach_next(c);
-      _next->params()->set_verilog(p->is_verilog());
-      _next->params()->set_try_again(p);
-      p = _next->params();
+      next_common()->params()->set_verilog(p->is_verilog());
+      next_common()->params()->set_try_again(p);
+      p = next_common()->params();
       assert(p);
     }catch (Exception const& e) { untested();
       attach_next(c);
@@ -474,7 +347,7 @@ void COMMON_COMPONENT::ac_eval(ELEMENT*x)const
   }
 }
 /*--------------------------------------------------------------------------*/
-int COMMON_COMPONENT::compare(const COMMON_COMPONENT& x) const
+int COMMON_COMPONENT::compare(const COMMON& x) const
 {
 #ifndef NDEBUG
   if(this == &x){ itested();
@@ -506,8 +379,10 @@ int COMMON_COMPONENT::compare(const COMMON_COMPONENT& x) const
   }else{
   }
 #endif
+  auto cc = prechecked_cast<COMMON_COMPONENT const*>(&x);
+  assert(cc);
 
-  c0 =  intptr_t(next_common()) - intptr_t(x.next_common());
+  c0 =  intptr_t(next_common()) - intptr_t(cc->next_common());
   if(c0 < 0) {
     return -1;
   }else if(c0 > 0) {
@@ -515,7 +390,7 @@ int COMMON_COMPONENT::compare(const COMMON_COMPONENT& x) const
   }else{
   }
 
-  c0 = intptr_t(_model) - intptr_t(x._model);
+  c0 = intptr_t(_model) - intptr_t(cc->_model);
   if(c0 < 0) {
     return -1;
   }else if(c0 > 0) {
@@ -523,33 +398,12 @@ int COMMON_COMPONENT::compare(const COMMON_COMPONENT& x) const
   }else{
   }
 
-  if(int c1 = _modelname.compare(x._modelname)) {
+  if(int c1 = _modelname.compare(cc->_modelname)) {
     return c1;
   }else{
   }
 
   return 0;
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_COMPONENT::operator==(const COMMON_COMPONENT& x)const
-{
-#ifndef NDEBUG
-  if(this == &x){ itested();
-    // redundant call, should not get here.
-#ifndef DEBUG_POOL
-    unreachable();
-#endif
-    // return true;
-  }else if(&typeid(*this) != &typeid(x)){ untested();
-    // impossible call, should not get here.
-    unreachable();
-    // return false;
-  }else{
-  }
-#endif
-  return (_modelname == x._modelname
-	  && _next == x._next
-	  && _model == x._model);
 }
 /*--------------------------------------------------------------------------*/
 int COMMON_COMPONENT::set_param_by_name(std::string Name, std::string Value)
@@ -559,8 +413,6 @@ int COMMON_COMPONENT::set_param_by_name(std::string Name, std::string Value)
     if(!has_next()) {
       auto n = &HS_PARAM::hs_param;
       attach_next(n);
-      trace1("CC::spbn new hsparam", _next);
-      assert(_next == n);
     }else{
     }
 
@@ -678,7 +530,7 @@ COMPONENT::COMPONENT(const COMPONENT& p)
 {
   if (_sim) {
     _sim->uninit();
-  }else{untested();
+  }else{
   }
   attach_common(p._common);
   assert(_common == p._common);
@@ -950,7 +802,7 @@ void COMPONENT::precalc_last()
 int COMPONENT::is_valid() const
 {
   if(has_common()) {
-    return _common->is_valid(this);
+    return common()->is_valid(this);
   }else{
     return 1;
   }
@@ -1133,7 +985,7 @@ double COMPONENT::tr_probe_num(const std::string& x)const
   CS cmd(CS::_STRING, x);
   if (cmd.umatch("v")) {
     int nn = cmd.ctoi();
-    return (nn > 0 && nn <= net_nodes()) ? n_(nn-1).v0() : NOT_VALID;
+    return (nn > 0 && nn <= net_nodes()) ? v0(n_(nn-1)) : NOT_VALID;
   }else if (Umatch(x, "error{time} |next{time} ")) {
     return (_time_by.dt_estimate() < BIGBIG) ? _sim->_time0 + _time_by.dt_estimate() : 0;
 #if 0
@@ -1268,7 +1120,7 @@ TIME_PAIR COMPONENT::tr_review()
 {
   _time_by.reset();
   if(has_common()) {
-    return _common->tr_review(this);
+    return common()->tr_review(this);
   }else{itested();
     return _time_by;
   }
@@ -1277,7 +1129,7 @@ TIME_PAIR COMPONENT::tr_review()
 void COMPONENT::tr_accept()
 {
   if(has_common()) {
-    _common->tr_accept(this);
+    common()->tr_accept(this);
   }else{
   }
 }
@@ -1302,11 +1154,12 @@ bool COMPONENT::use_obsolete_callback_print()const
 /*--------------------------------------------------------------------------*/
 /* volts_limited: transient voltage, best approximation, with limiting
  */
-double COMPONENT::volts_limited(const node_t & n1, const node_t & n2)
+double COMPONENT::volts_limited(const node_t & n1, const node_t & n2) const
 {
+  assert(_sim);
   bool limiting = false;
 
-  double v1 = n1.v0();
+  double v1 = v0(n1);
   assert(v1 == v1);
   if (v1 < _sim->_vmin) {
     limiting = true;
@@ -1316,7 +1169,7 @@ double COMPONENT::volts_limited(const node_t & n1, const node_t & n2)
     v1 = _sim->_vmax;
   }
 
-  double v2 = n2.v0();
+  double v2 = v0(n2);
   assert(v2 == v2);
   if (v2 < _sim->_vmin) {
     limiting = true;
@@ -1336,7 +1189,7 @@ double COMPONENT::volts_limited(const node_t & n1, const node_t & n2)
     if (OPT::picky <= bTRACE) {itested();
       error(bNOERROR,"node limiting (n1,n2,dif) "
 	    "was (%g %g %g) now (%g %g %g)\n",
-	    n1.v0(), n2.v0(), n1.v0() - n2.v0(), v1, v2, v1-v2);
+	    v0(n1), v0(n2), v0(n1) - v0(n2), v1, v2, v1-v2);
     }else{
     }
   }else{

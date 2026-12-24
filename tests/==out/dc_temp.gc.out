@@ -21,6 +21,8 @@ rtemp1 ( 2 0 ) t1 l= 1. w= 1.
 .model t2 r ( rsh=NA( NA) narrow=NA( 0.) defw=NA( 1.u) tc1=10 tc2=NA( 0.) tnom=0)
 rtemp2 ( 2 0 ) t1 l= 2. w= 1.
 rtemp3 ( 2 0 ) t2  0.5
+.print dc r(rtemp*) temp(0) 
+.store dc r(rtemp*) temp(0) 
 ".dc temp=2 "
 #           r(rtemp1)  r(rtemp2)  r(rtemp3)  temp(0)   
  0.         3.         6.         10.5       2.        

@@ -124,35 +124,7 @@ void EVAL_BM_ACTION_BASE::ac_final_adjust_with_temp(COMPLEX* y)const
   ac_final_adjust(y);
 }
 /*--------------------------------------------------------------------------*/
-bool EVAL_BM_ACTION_BASE::operator==(const COMMON_COMPONENT& x)const
-{
-  const EVAL_BM_ACTION_BASE* p = dynamic_cast<const EVAL_BM_ACTION_BASE*>(&x);
-  bool rv = p
-    && _tempdiff == p->_tempdiff
-    && _bandwidth == p->_bandwidth
-    && _delay == p->_delay
-    && _phase == p->_phase
-    && _ooffset == p->_ooffset
-    && _ioffset == p->_ioffset
-    && _scale == p->_scale
-    && _tc1 == p->_tc1
-    && _tc2 == p->_tc2
-    && _ic == p->_ic
-    && EVAL_BM_BASE::operator==(x);
-  if (rv) {
-  }else{
-    trace1("EVAL_BM_BASE::operator==", p);
-    trace1("EVAL_BM_BASE::operator==", _tempdiff == p->_tempdiff);
-  }
-  return rv;
-}
-/*--------------------------------------------------------------------------*/
-bool EVAL_BM_ACTION_BASE::operator<(const COMMON_COMPONENT& x) const
-{
-  return EVAL_BM_ACTION_BASE::compare(x) < 0;
-}
-/*--------------------------------------------------------------------------*/
-int EVAL_BM_ACTION_BASE::compare(const COMMON_COMPONENT& x) const
+int EVAL_BM_ACTION_BASE::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;

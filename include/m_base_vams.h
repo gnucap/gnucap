@@ -128,7 +128,10 @@ public:
   Float* r_divide(const Float* X)const override	{assert(X); return new Float(X->_data / _data);}
   Float* modulo(const Float* X)const override	{untested();assert(X); return new Float(fmod(_data, X->_data));}
   Float* r_modulo(const Float* X)const override	{ untested();           assert(X); return new Float(fmod(X->_data, _data));}
-};
+  virtual Integer to_Integer()const override {
+    return Integer(int(std::round(_data)));
+  }
+}; // vReal
 /*--------------------------------------------------------------------------*/
 inline vInteger* vInteger::assign(const Base*X)	 const { return new vInteger(X?Integer(X->to_Integer()):Integer());}
 inline vInteger* vInteger::assign(const Integer*X)const {untested(); return new vInteger(X?*X:Integer());}
@@ -217,7 +220,7 @@ public:
 
   virtual Integer to_Integer()const override {untested(); throw Exception("can't convert to integer");}
   virtual Float to_Float()const override { throw Exception("can't convert to float");}
-};
+}; // vString
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 #endif

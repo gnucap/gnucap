@@ -51,7 +51,8 @@ NODE_MAP::NODE_MAP(const NODE_MAP& p)
     assert(i.second);
     int idx = i.second->user_number();
     // copy index, and possibly link to global node or ground
-    _nodes[idx] = i.second->n_(0);
+    node_t const& ct = i.second->n_(0);
+    _nodes[idx] = ct;
     if(_nodes[idx].is_grounded()){
     }else{
     }
