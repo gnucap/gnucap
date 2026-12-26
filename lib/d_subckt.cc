@@ -513,8 +513,29 @@ void DEV_SUBCKT::expand_first()
   }else{itested();
   }
 
-  for (int ii = 0;  ii < net_nodes();  ++ii) {
-    n_(ii).clear(); // TODO: set type.
+  // set port types
+  // TODO: perhaps extend USER_NODE, or use COMMON_NODE
+  if(!_parent) {
+  }else if(!_parent->subckt()) {
+  }else if(auto pc = dynamic_cast<COMPONENT const*>(_parent)){
+    assert(_parent->subckt()->nodes());
+    NODE_MAP const& pnm = *_parent->subckt()->nodes();
+
+    for (int ii = 0;  ii < pc->net_nodes();  ++ii) {
+	n_(ii).clear();
+      int idx = pc->n_(ii).e_();
+      if(NODE const* t = pnm[idx].n_()){ untested();
+	assert(t->type_number() != INVALID_NODE);
+	trace2("DEV_SUBCKT::exf type", ii, t->type_number());
+	n_(ii).set_type(t);
+	n_(ii).set_dir(pnm[idx]);
+      }else{
+      }
+    }
+
+  }else if(_parent) { untested();
+    trace0("DEV_SUBCKT::exf type import?");
+  }else{ untested();
   }
 }
 /*--------------------------------------------------------------------------*/

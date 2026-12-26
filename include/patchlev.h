@@ -1,1 +1,1 @@
-#define PATCHLEVEL "node 2026.12.21"
+#define PATCHLEVEL "node 2026.12.26"

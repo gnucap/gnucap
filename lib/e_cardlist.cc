@@ -702,6 +702,24 @@ static void connect_ports(NODE_MAP& nodes, CARD const* owner, CARD const* model)
     int idx = model->n_(port).e_();
     if(owner->n_(port).is_connected()){
       build_union(&nodes[idx], &owner->n_(port));
+
+#if 0
+      // BUG. what if two types?
+      if(!nodes[idx].n_()){
+      }else if(nodes[idx]->type_number() != INVALID_NODE){ untested();
+	owner->n_(port) = nodes[idx];
+      }else{ untested();
+      }
+
+      if(nodes[idx].is_input()){ untested();
+      }else{
+      }
+      if(nodes[idx].is_output()){ untested();
+      }else{
+      }
+      owner->n_(port).set_dir(nodes[idx]);
+#endif
+
     }else{
       // floating?
     }
