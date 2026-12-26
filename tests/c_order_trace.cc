@@ -54,8 +54,8 @@ protected:
     assert(scope->nodes());
     NODE_MAP& n = *scope->nodes();
     for(int i = 0; i< n.size(); ++i) {
-      if(!n[i].n_()){
-      }else if(n[i].n_()->subckt()){
+      if(!n[i]){
+      }else if(n[i]->subckt()){
 	trace2("fanout?", i, n[i]->subckt()->size());
       }
       number(n[i], seek);

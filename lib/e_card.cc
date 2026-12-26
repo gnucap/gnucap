@@ -120,15 +120,16 @@ void CARD:: make_fanout()
  * returns: how many times this part connects to it.
  * does not traverse subcircuits
  */
-int CARD::connects_to(const node_t& node)const
+int CARD::connects_to(const node_t& /*node*/)const
 {untested();
   int count = 0;
   if (is_device()) {untested();
     for (int ii = 0;  ii < net_nodes();  ++ii) {untested();
-      if (node.n_() == n_(ii).n_()) {untested();
-        ++count;
-      }else{untested();
-      }
+      incomplete();
+//      if (node.n_() == n_(ii).n_()) {untested();
+//        ++count;
+//      }else{untested();
+//      }
     }
   }else{untested();
   }

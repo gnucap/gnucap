@@ -52,7 +52,7 @@ protected:
 	for(;i;){
 	  node_t& n = c->n_(--i);
 	  if(i>=c->net_nodes()){
-	  }else if(n.n_()){ itested();
+	  }else if(((const node_t&)n).n_()){ itested();
 	    // happens in floating ports (modelgen-verilog)
 	  }else{
 	  }
@@ -73,7 +73,7 @@ protected:
 private:
   void number(node_t& n, int& seek)const {
     int* nm = _sim->_nm; // TODO: use scope
-    if(n.n_()) {
+    if(n) {
       int flat = n->flat_number();
       if(flat == INVALID_NODE){
 	// unused node.

@@ -270,7 +270,7 @@ static void make_dev_allocate_local_nodes(std::ofstream& out, const Port& p)
       "    //assert(!(n_(n_" << p.name() << ").n_()));\n"
       "    //BUG// this assert fails on a repeat elaboration after a change.\n"
       "    //not sure of consequences when new_model_node called twice.\n"
-      "    if (1||!(n_(n_" << p.name() << ").n_())) {\n"
+      "    if (1||!(n_(n_" << p.name() << "))) {\n"
       "      if (" << p.short_if() << ") {\n"
       "        n_(n_" << p.name() << ") = n_(n_" << p.short_to() << ");\n"
       "      }else{\n"

@@ -424,12 +424,12 @@ void SIM_DATA::alloc_hold_vectors(CARD_LIST* scope)
   }
 
   assert(ground_node.owner() == nullptr);
-  assert(top_nodes[0].n_() == &ground_node);
+  assert(top_nodes[0].type() == &ground_node); // hack.
   for(auto p : top_nodes) {
     int idx = p.second->user_number();
     assert(idx!=INVALID_NODE);
-    if( top_nodes[idx].n_()){
-      top_nodes[idx].n_()->set_label(p.first);
+    if( top_nodes[idx]){
+      top_nodes[idx]->set_label(p.first);
       // assert(&top_nodes[idx] == &top_nodes[idx].root());
       p.second->n_(0).link_to(&top_nodes[idx]); // too late?
     }else{

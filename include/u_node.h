@@ -94,8 +94,11 @@ public:
 
   int	      e_()const {return _index;}
   NODE const* n_()const {return _nnn;}
+
+protected: // raw access.
   NODE*       n_()      {return _nnn;}
 
+public: // misc
   std::string short_label()const;
   void	set_to_ground(CARD* Owner);
   void	new_node(const std::string&, const CARD*);
@@ -114,13 +117,14 @@ public:
   explicit    node_t(NODE*);
 	      ~node_t();
 
-private: // raw data access (lvalues)
+private: // raw data access (lvalues, slow)
   NODE&	data()const;
 
 public:
   //LOGIC_NODE&	    operator*()const	{untested();return data();}
   const NODE* operator->()const	{return &data();}
   NODE*       operator->()	{return &data();}
+  const NODE* type()const       { return &data();}
   operator bool()const {return _nnn;}
 
   node_t& operator=(node_t& p);

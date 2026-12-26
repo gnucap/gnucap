@@ -275,10 +275,10 @@ XPROBE NODE::ac_probe_ext(const std::string& x)const
  */
 void node_t::new_node(const std::string& node_name, const CARD* Owner)
 {
-  if (_nnn) {//206
+  if (_nnn) { untested();
     // Repeat assign to this port, must be by name.  Probably an error.
     // Just clobber it.  Might be a leak but probably isn't.
-  }else{//33312
+  }else{
     // proper first assign to this port.  The usual case.
   }
   CARD_LIST const* scope; // the CARD_LIST that owns this device.
@@ -551,7 +551,7 @@ static NODE const* resolve_type(NODE const* upper, NODE const* lower)
     int l = lower->type_number();
     assert(u<OPT::connect_rules->net_nodes());
     assert(l<OPT::connect_rules->net_nodes());
-    ret = (&OPT::connect_rules->n_(u))[l].n_();
+    ret = (&OPT::connect_rules->n_(u))[l].type();
     if(ret){
       trace3("resolve_type", upper->short_label(), lower->short_label(), ret->short_label());
     }else{
@@ -703,7 +703,7 @@ NODE const* node_t::set_type(NODE const* d)
   }else{
     _link = nullptr;
     _nnn = const_cast<NODE*>(d);
-    assert(!_nnn || is_type(_nnn));
+    assert(!_nnn || is_type(_nnn) || _nnn == &ground_node);
     _dir = dir_none;
     _own = false;
     assert(!_link);
