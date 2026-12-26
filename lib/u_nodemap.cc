@@ -56,7 +56,11 @@ NODE_MAP::NODE_MAP(const NODE_MAP& p)
     if(_nodes[idx].is_grounded()){
     }else{
     }
-    trace3("NODE_MAP::NODE_MAP1", idx, i.first, i.second->n_(0));
+    if(!i.second->n_(0).type()){ untested();
+    }else if(i.second->n_(0).type()->type_number() != INVALID_NODE){
+      _nodes[idx].set_type(i.second->n_(0).type());
+    }else{
+    }
 #if 0
     if(_nodes[idx].link()){
       // global node, ground

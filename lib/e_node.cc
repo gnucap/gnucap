@@ -626,7 +626,7 @@ void node_t::connect(node_t& lower)
   if(is_type(lower._nnn)) {
     // lower._nnn = nullptr;
     assert(!lower._link);
-  }else if(lower._nnn){ untested();
+  }else if(lower._nnn){
   }else{
   }
 
@@ -636,7 +636,7 @@ void node_t::connect(node_t& lower)
     node_t* y = old_root;
 
     if(is_type(lower._nnn)) {
-    }else if(lower._nnn){ untested();
+    }else if(lower._nnn){
     }else{
     }
 
