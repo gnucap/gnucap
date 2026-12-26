@@ -35,6 +35,7 @@
 #include "globals.h"
 #include "m_union.h"
 #include "e_usernode.h" // BUG
+#include "e_subckt.h" // counter kludge
 /*--------------------------------------------------------------------------*/
 /* constructor taking a pointer : it must be valid
  * supposedly not used, but used by a required function that is also not used
@@ -331,7 +332,7 @@ void node_t::new_model_node(const std::string& node_name, CARD* Owner)
   _link = nullptr;
   _own = false;
   set_used(); // TODO
-  allocate(Owner);
+  allocate(Owner, true);
 }
 /*--------------------------------------------------------------------------*/
 /* (re)connect a port to an external node making use of index.
@@ -364,10 +365,14 @@ inline bool is_type(NODE const* n)
   return t;
 }
 /*--------------------------------------------------------------------------*/
-static int new_flat_number(NODE* nn, CARD* owner)
+static int new_flat_number(NODE* nn, CARD* owner, bool counter_hack)
 {
   int f;
-  if(!owner){
+  if(counter_hack){
+    f = CKT_BASE::_sim->newnode_model();
+  }else if(!owner){
+    f = CKT_BASE::_sim->newnode_subckt();
+  }else if(dynamic_cast<BASE_SUBCKT const*>(owner)){
     f = CKT_BASE::_sim->newnode_subckt();
   }else if(owner == CKT_BASE::_sim){
     f = CKT_BASE::_sim->newnode_user();
@@ -395,7 +400,7 @@ void node_t::allocate(int u /*, CARD* owner*/)
   }
 }
 /*--------------------------------------------------------------------------*/
-void node_t::allocate(CARD* owner)
+void node_t::allocate(CARD* owner, int counter_hack)
 {
   if(_nnn == &ground_node){
   }else if(is_node() && CKT_BASE::_sim->is_first_expand()) {
@@ -423,7 +428,7 @@ void node_t::allocate(CARD* owner)
       assert(nn);
     }
     if(!nn->is_digital()){
-      new_flat_number(nn, owner);
+      new_flat_number(nn, owner, counter_hack);
     }else if(LOGIC_NODE_BASE* ln = dynamic_cast<LOGIC_NODE_BASE*>(nn)){
       // for some reason logicnodes want to start analog.
       ln->set_mode(moANALOG);
@@ -547,7 +552,10 @@ static NODE const* resolve_type(NODE const* upper, NODE const* lower)
   return ret;
 }
 /*--------------------------------------------------------------------------*/
-// make a connection to a node, usually further up the hierarchy.
+// callee is an internal node in a subckt.
+// arg is a sckt device port
+//
+// make a connection to a node, usually a subdevice port
 // this will have to transport type information,
 // negotiate with the lower node, and flag it as used.
 // resolve lower node type or place connect module (TODO)
@@ -592,6 +600,8 @@ void node_t::connect(node_t& lower)
   assert(lower_type);
   assert(lower_type->type_number()!=INVALID_NODE);
 
+  NODE const* new_type = resolve_type(upper_type, lower_type);
+
   assert(!lower._own);
   if(is_type(_nnn)) {
     assert(!_own);
@@ -606,8 +616,6 @@ void node_t::connect(node_t& lower)
   }else if(lower._nnn){ untested();
   }else{
   }
-
-  NODE const* new_type = resolve_type(upper_type, lower_type);
 
   node_t* u;
   {

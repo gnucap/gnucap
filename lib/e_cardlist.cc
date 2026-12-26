@@ -296,6 +296,22 @@ CARD_LIST& CARD_LIST::expand()
  */
 CARD_LIST& CARD_LIST::expand_()
 {
+  expand__();
+  // fill in missing nodes.
+  assert(nodes());
+  for(int i = nodes()->size(); i;) {
+    int select_counter = this==&CARD_LIST::card_list;
+    nodes()->at(--i).allocate(select_counter);
+  }
+  // fill_in_nodes(this);
+
+  return *this;
+}
+/*--------------------------------------------------------------------------*/
+/* expand__: like expand_, but without node allocation
+ */
+CARD_LIST& CARD_LIST::expand__()
+{
   for (iterator ci=begin(); ci!=end(); ++ci) {
     trace_func_comp();
     (**ci).expand();
@@ -312,14 +328,6 @@ CARD_LIST& CARD_LIST::expand_()
       *ci = d;
     }
   }
-
-  // fill in missing nodes.
-  assert(nodes());
-  for(int i = nodes()->size(); i;) {
-    int select_counter = this==&CARD_LIST::card_list;
-    nodes()->at(--i).allocate(select_counter);
-  }
-  // fill_in_nodes(this);
 
   return *this;
 }

@@ -538,7 +538,14 @@ void DEV_SUBCKT::expand()
     trace3("expand", short_label(), net_nodes(), max_nodes());
     renew_subckt(_parent, &(c->_params));
 
-    subckt()->expand_();
+    subckt()->expand__();
+
+    // fill in missing nodes.
+    assert(subckt()->nodes());
+    NODE_MAP& nm = *subckt()->nodes();
+    for(int i = nm.size(); i;) {
+      nm[--i].allocate(this);
+    }
 
     // do connect port stuff here.
     // (part of allocate??)
