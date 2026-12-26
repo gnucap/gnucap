@@ -331,7 +331,7 @@ void node_t::new_model_node(const std::string& node_name, CARD* Owner)
   _link = nullptr;
   _own = false;
   set_used(); // TODO
-  allocate(3);
+  allocate(Owner);
 }
 /*--------------------------------------------------------------------------*/
 /* (re)connect a port to an external node making use of index.
@@ -364,29 +364,39 @@ inline bool is_type(NODE const* n)
   return t;
 }
 /*--------------------------------------------------------------------------*/
-static int new_flat_number(int u)
+static int new_flat_number(NODE* nn, CARD* owner)
 {
-  switch(u) {
-  case 0:
-    return CKT_BASE::_sim->newnode_subckt();
-  case 1:
-    return CKT_BASE::_sim->newnode_user();
-  case 3:
-    return CKT_BASE::_sim->newnode_model();
-  default:
-    unreachable();
-    return INVALID_NODE;
+  int f;
+  if(!owner){
+    f = CKT_BASE::_sim->newnode_subckt();
+  }else if(owner == CKT_BASE::_sim){
+    f = CKT_BASE::_sim->newnode_user();
+  }else{
+    f = CKT_BASE::_sim->newnode_model();
   }
+  nn->set_flat_number(f);
+  return f;
 }
 /*--------------------------------------------------------------------------*/
 // nodes are all the same. only difference is counter
 // 0: subckt, module, DEV_SUBCKT "subckt_node"
 // 1: top level                  "user_node"
-// 2: misc device internal nodes "model_node"
+// 3: "model node"
 void node_t::allocate(int u /*, CARD* owner*/)
 {
-  assert(u!=2); // obsolete new_model_node supplementary call.
-
+  if(u==1) {
+    allocate(CKT_BASE::_sim);
+  }else if(u==3) {
+    // "model node"
+    incomplete(); // obsolete.
+    allocate(CKT_BASE::_sim);
+  }else{
+    allocate(nullptr);
+  }
+}
+/*--------------------------------------------------------------------------*/
+void node_t::allocate(CARD* owner)
+{
   if(_nnn == &ground_node){
   }else if(is_node() && CKT_BASE::_sim->is_first_expand()) {
     // repeat call.
@@ -413,8 +423,7 @@ void node_t::allocate(int u /*, CARD* owner*/)
       assert(nn);
     }
     if(!nn->is_digital()){
-      flat_number = new_flat_number(u);
-      nn->set_flat_number(flat_number);
+      new_flat_number(nn, owner);
     }else if(LOGIC_NODE_BASE* ln = dynamic_cast<LOGIC_NODE_BASE*>(nn)){
       // for some reason logicnodes want to start analog.
       ln->set_mode(moANALOG);
@@ -434,7 +443,7 @@ void node_t::allocate(int u /*, CARD* owner*/)
   }else if(_link==this) { untested();
     unreachable();
   }else{ untested();
-    trace2("node_t::allocate no allocate", _index, u);
+    trace2("node_t::allocate no allocate", _index, owner);
   }
 }
 /*--------------------------------------------------------------------------*/
