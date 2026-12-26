@@ -44,6 +44,7 @@ private:
   using BSMATRIX_SOLVER<T>::d_;
   using BSMATRIX_SOLVER<T>::ulownode_;
   using BSMATRIX_SOLVER<T>::llownode_;
+  using BSMATRIX_SOLVER<T>::log_open_circuit;
 
 private: // LU xs
   int ulownode(int i) const {
@@ -115,6 +116,8 @@ private:
   using BSMATRIX_SOLVER<T>::m_;
   using BSMATRIX_SOLVER<T>::ulownode_;
   using BSMATRIX_SOLVER<T>::llownode_;
+
+  using BSMATRIX_SOLVER<T>::log_open_circuit;
 
 private: // data xs
   int ulownode(int i) const {
@@ -274,7 +277,7 @@ void LU_COPY<T>::lu_decomp(bool do_partial)
 	{ /* jj == mm */
 	  /* d(mm,mm) = aa.d(mm,mm) - dot(mm,mm,mm); then test */
 	  if (subtract_dot_product(mm,mm,mm,d_(aa,mm)) == 0.) {
-	    error(bWARNING, "open circuit: internal node %u\n", mm);
+	    log_open_circuit(mm);
 	    d(mm) = _min_pivot;
 	  }else{
 	  }
@@ -362,7 +365,7 @@ void LU_INPLACE<T>::lu_decomp(bool /*ignore partial*/)
       { /* jj == mm */
 	/* m(mm,mm) -= dot(mm,mm,mm); then test */
 	if (subtract_dot_product(mm,mm,mm) == 0.) {itested();
-	  error(bWARNING, "open circuit: internal node %u\n", mm);
+	  log_open_circuit(mm);
 	  d(mm,mm) = _min_pivot;
 	}else{
 	}

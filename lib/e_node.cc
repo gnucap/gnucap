@@ -394,8 +394,8 @@ void node_t::allocate(int u /*, CARD* owner*/)
     allocate(CKT_BASE::_sim);
   }else if(u==3) {
     // "model node"
-    incomplete(); // obsolete.
-    allocate(CKT_BASE::_sim);
+    // incomplete(); // obsolete.
+    allocate(CKT_BASE::_sim, true);
   }else{
     allocate(nullptr);
   }
@@ -428,16 +428,20 @@ void node_t::allocate(CARD* owner, int counter_hack)
       nn = prechecked_cast<NODE*>(dd);
       assert(nn);
     }
-    if(!nn->is_digital()){
+    CARD* owner_ = CKT_BASE::_sim;
+    if(!nn->is_digital()) {
       nn->set_owner(owner);
       nn->expand();
-      if (dynamic_cast<MATRIX_NODE const*>(nn)) {//17227
+      int f = new_flat_number(nn, owner, counter_hack);
+      owner_->n_(f-1).clear();
+      if (dynamic_cast<MATRIX_NODE const*>(nn)) {
         // continuous.
-      }else if(dynamic_cast<LOGIC_NODE_BASE const*>(nn)){//411
-        // hybrid
+	owner_->n_(f-1) = nn;
+      }else if(dynamic_cast<LOGIC_NODE_BASE const*>(nn)){
+	// hybrid or connect
+	owner_->n_(f-1) = nn;
       }else{ untested();
       }
-      new_flat_number(nn, owner, counter_hack);
     }else if(LOGIC_NODE_BASE* ln = dynamic_cast<LOGIC_NODE_BASE*>(nn)){
       // for some reason logicnodes want to start analog.
       ln->set_mode(moANALOG);

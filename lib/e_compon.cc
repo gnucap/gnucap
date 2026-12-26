@@ -67,7 +67,7 @@ COMMON_COMPONENT::~COMMON_COMPONENT()
   }else if(_attach_count == CC_STATIC) {
     // static, not attached to anything.
     unlink_common(this);
-  }else if(_attach_count > CC_STATIC) {itested();
+  }else if(_attach_count > CC_STATIC) {
     // static, still attached to another common
     // the other is static (presumably), but
     // there seems no way to influence destruction order

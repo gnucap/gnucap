@@ -172,13 +172,16 @@ SIM_DATA::~SIM_DATA()
   }
 }
 /*--------------------------------------------------------------------------*/
+extern NODE ground_node;
 /*--------------------------------------------------------------------------*/
 int SIM_DATA::init_node_count(int user, int sub, int mod)
 {
+  trace3("init_node_count", user, sub, mod);
   _user_nodes=user;
   _subckt_nodes=sub;
   _model_nodes=mod;
   _nodes.resize(user+sub+mod+1);
+  _nodes[0] = &ground_node;
   return int(_nodes.size()-1);
 }
 /*--------------------------------------------------------------------------*/
@@ -263,9 +266,13 @@ void SIM_DATA::map__nodes(CARD_LIST* scope)
     error(bDANGER, "invalid order spec " + OPT::order);
   }
   ::status.order.stop();
+
+  // perhaps _nm should be stored in _nodes only.
+  for(auto& node : _nodes){
+    node.map(); // set m_ from _nm
+  }
 }
 /*--------------------------------------------------------------------------*/
-extern NODE ground_node;
 /* prepare top level for node mapping
  * reset top level device ports to what was read in.
  */

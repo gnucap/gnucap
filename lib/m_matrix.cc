@@ -22,6 +22,8 @@
 /*--------------------------------------------------------------------------*/
 #include "m_matrix.h"
 #include "m_matrix_solver.h" // TODO
+#include "u_sim_data.h"
+#include "e_node.h"
 /*--------------------------------------------------------------------------*/
 class BSMATRIX_STAMP : public MATRIX_STAMP {
   std::vector<int> _ulownode;
@@ -104,6 +106,49 @@ void BSMATRIX_DATA<T>::uninit()
 }
 template void BSMATRIX_DATA<double>::uninit();
 template void BSMATRIX_DATA<COMPLEX>::uninit();
+/*--------------------------------------------------------------------------*/
+static std::string nodename(int mm, const CARD*c)
+{
+  // BUG: infinite loop.
+  // need explicit mapping.
+  int i = 0;
+  std::string l;
+  while(true){
+    if(c->n_(i).m_() == mm){
+      l = c->n_(i)->short_label(); // for now.
+      break;
+    }else{
+    }
+    ++i;
+    assert(i<INT_MAX);
+  }
+  if(l.size()) {
+    return l;
+  }else{
+    // can get here after parse error
+    return "<unnamed>";
+  }
+}
+/*--------------------------------------------------------------------------*/
+template<class T>
+void BSMATRIX_SOLVER<T>::log_open_circuit(int mm) const
+{
+  assert(_owner==CKT_BASE::_sim);
+  if(_owner==CKT_BASE::_sim){
+  }else{
+  }
+  std::string msg = "open circuit";
+  if(auto s = dynamic_cast<SIM_DATA const*>(_owner)){
+    msg += " in " + nodename(mm, _owner);
+    msg += " (" + std::to_string(mm) + ")";
+  }else{
+    msg += ": internal node " + std::to_string(mm);
+  }
+  msg += "\n";
+  error(bWARNING, msg.c_str());
+}
+template void BSMATRIX_SOLVER<double>::log_open_circuit(int)const;
+template void BSMATRIX_SOLVER<COMPLEX>::log_open_circuit(int)const;
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 // vim:ts=8:sw=2:noet:

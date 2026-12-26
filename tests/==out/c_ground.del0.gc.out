@@ -10,7 +10,7 @@ rr #() s (.a(gnd),.b(\2 ));
 #           v(2)       v(gnd)     i(v1)     
  27.       -2.         0.        -0.4       
 #           v(2)       v(gnd)     i(v1)     
-open circuit: internal node 2
+open circuit in gnd (2)
  27.       -2.         0.        -0.4       
 Gnucap   System status
 iterations: op=2, dc=0, tran=0, fourier=0, total=6

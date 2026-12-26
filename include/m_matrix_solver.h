@@ -55,6 +55,7 @@ public:
   int  size()const { return _data.size(); }
 
   void set_owner(CARD* c) {_owner = c;}
+  void log_open_circuit(int)const;
   virtual void set_stamp(MATRIX_STAMP*) {}
   virtual void init(int) {}
   virtual void uninit() {}

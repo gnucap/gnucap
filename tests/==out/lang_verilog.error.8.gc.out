@@ -8,7 +8,7 @@ endmodule // aaa
 
 aaa #() bug (.a(a),.f(b));
 #          
-open circuit: internal node 2
+open circuit in <unnamed> (2)
  0.        
 Gnucap   System status
 iterations: op=0, dc=2, tran=0, fourier=0, total=2

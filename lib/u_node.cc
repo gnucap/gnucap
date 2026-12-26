@@ -49,7 +49,8 @@ int node_t::to_internal(int n)
   }
 }
 /*--------------------------------------------------------------------------*/
-std::string node_t::short_label()const { itested();
+std::string node_t::short_label()const
+{ itested();
   if (n_()){ itested();
     return n_()->short_label();
   }else if(link()) { untested();

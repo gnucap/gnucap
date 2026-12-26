@@ -1,7 +1,7 @@
 #          
 r1: short circuit
 r1: short circuit
-open circuit: internal node 2
+open circuit in 1 (2)
  27.       
 Gnucap   System status
 iterations: op=2, dc=0, tran=0, fourier=0, total=2
