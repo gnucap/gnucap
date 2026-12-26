@@ -46,6 +46,7 @@ class BSMATRIX_SOLVER {
 protected: // private?
   BSMATRIX_DATA<T>& _data; // _aa, _acx and the like
 public:
+  CARD* _owner{nullptr};
   explicit BSMATRIX_SOLVER(BSMATRIX<T>& m) : _data(m._data) {
   }
   explicit BSMATRIX_SOLVER(BSMATRIX_SOLVER const&) = delete;
@@ -53,6 +54,7 @@ public:
 public:
   int  size()const { return _data.size(); }
 
+  void set_owner(CARD* c) {_owner = c;}
   virtual void set_stamp(MATRIX_STAMP*) {}
   virtual void init(int) {}
   virtual void uninit() {}

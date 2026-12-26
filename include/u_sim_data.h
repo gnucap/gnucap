@@ -56,7 +56,7 @@ public:
   int _user_nodes{0};
   int _subckt_nodes{0};
   int _model_nodes{0};
-  int _total_nodes{0};
+  mutable std::vector<node_t> _nodes;
   COMPLEX _jomega{0.,0,};/* AC frequency to analyze at (radians) */
   bool _limiting{true};	/* flag: node limiting */
   double _vmax{0};
@@ -94,10 +94,12 @@ public:
   explicit SIM_DATA(SIM_DATA const&);
   ~SIM_DATA();
 private:
+  node_t& n_(int i)const override {assert(i<matrix_nodes()); return _nodes[i];}
+  int new_node();
   void do_it(CS&, CARD_LIST*)override {unreachable();}
   void expand_last()override;
 public:
-  int matrix_nodes()const {return _total_nodes+1;}
+  int matrix_nodes()const {return int(_nodes.size());}
   bool is_first_expand() {return !_nstat;}
   void alloc_hold_vectors(CARD_LIST* scope); /* s__init.cc */
   void alloc_vectors();
@@ -111,12 +113,10 @@ public:
   void restore_voltages();
   void zero_voltages();
   void map__nodes(CARD_LIST* scope);		/* s__map.cc */
-  int init_node_count(int user, int sub, int mod) {
-    _user_nodes=user; _subckt_nodes=sub; _model_nodes=mod; return (_total_nodes=user+sub+mod);
-  }
-  int newnode_user()   {++_user_nodes;   return ++_total_nodes;}
-  int newnode_subckt() {++_subckt_nodes; return ++_total_nodes;}
-  int newnode_model()  {++_model_nodes;  return ++_total_nodes;}
+  int init_node_count(int user, int sub, int mod);
+  int newnode_user()   {++_user_nodes;   return new_node();}
+  int newnode_subckt() {++_subckt_nodes; return new_node();}
+  int newnode_model()  {++_model_nodes;  return new_node();}
   bool is_inc_mode()	 {return _inc_mode;}
   bool inc_mode_is_no()	 {return _inc_mode == tsNO;}
   bool inc_mode_is_bad() {return _inc_mode == tsBAD;}

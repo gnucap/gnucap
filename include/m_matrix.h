@@ -196,9 +196,12 @@ private:
   virtual int const* llownode()const {unreachable(); return nullptr;}
 };
 /*--------------------------------------------------------------------------*/
+class CARD;
+/*--------------------------------------------------------------------------*/
 class MATRIX_BASE {
 protected:
   MATRIX_STAMP* _stamp{nullptr};
+  CARD* _owner{nullptr};
 protected:
   explicit MATRIX_BASE() {}
   ~MATRIX_BASE() {}
@@ -232,6 +235,7 @@ public:
 };
 /*--------------------------------------------------------------------------*/
 // BUMP/SPIKE MATRIX interface class
+class CARD;
 template <class T>
 class BSMATRIX : public MATRIX_BASE {
   friend class BSMATRIX_SOLVER<T>;
@@ -294,6 +298,7 @@ public:
 private:
   BSMATRIX_DATA<T>& rw_data(){ return _data; }
 public:
+  void set_owner(CARD* c);
   void reinit(int ss=0) { uninit(); init(ss); }
 public:
   void unallocate();
@@ -335,6 +340,16 @@ void BSMATRIX<T>::uninit()
   }
   if(_stamp){
     _stamp->uninit();
+  }else{
+  }
+}
+/*--------------------------------------------------------------------------*/
+template <class T>
+void BSMATRIX<T>::set_owner(CARD* owner)
+{
+  _owner = owner;
+  if(_solver){
+    _solver->set_owner(owner);
   }else{
   }
 }

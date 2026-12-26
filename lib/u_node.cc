@@ -128,7 +128,7 @@ COMPLEX node_t::vac() const
 double& node_t::i()
 {itested();
   assert(m_() >= 0);
-  assert(m_() <= NODE::_sim->matrix_nodes());
+  assert(m_() < NODE::_sim->matrix_nodes());
   assert(!m_() || n_() || root().n_());
   assert(!m_() || n_()->m_() == m_());
   //assert(n_()->v0() == NODE::_sim->_v0[m_()]);

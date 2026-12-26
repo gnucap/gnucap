@@ -65,7 +65,6 @@ SIM_DATA::SIM_DATA(SIM_DATA const& p) : CMD(p)
     _user_nodes = _sim->_user_nodes;
     _subckt_nodes = _sim->_subckt_nodes;
     _model_nodes = _sim->_model_nodes;
-    _total_nodes = _sim->_total_nodes;
     _jomega = _sim->_jomega;
     _limiting = _sim->_limiting;
     _vmax = _sim->_vmax;
@@ -81,6 +80,7 @@ SIM_DATA::SIM_DATA(SIM_DATA const& p) : CMD(p)
     std::swap(_sim->_ac, _ac);
     std::swap(_sim->_noise, _noise);
     std::swap(_sim->_nstat, _nstat);
+    std::swap(_sim->_nodes, _nodes);
     std::swap(_sim->_vdc, _vdc);
     std::swap(_sim->_evalq1, _evalq1);
     std::swap(_sim->_evalq2, _evalq2);
@@ -89,7 +89,12 @@ SIM_DATA::SIM_DATA(SIM_DATA const& p) : CMD(p)
 
     std::swap(_sim->_waves, _waves);
     _has_op = _sim->_has_op;
+    trace1("SIM_DATA", matrix_nodes());
+    _lu.set_owner(this);
+    _acx.set_owner(this);
   }else{
+    _lu.set_owner(this);
+    _acx.set_owner(this);
   }
 
   _evalq = &_evalq1;
@@ -168,9 +173,24 @@ SIM_DATA::~SIM_DATA()
 }
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
+int SIM_DATA::init_node_count(int user, int sub, int mod)
+{
+  _user_nodes=user;
+  _subckt_nodes=sub;
+  _model_nodes=mod;
+  _nodes.resize(user+sub+mod+1);
+  return int(_nodes.size()-1);
+}
+/*--------------------------------------------------------------------------*/
+int SIM_DATA::new_node()
+{
+  _nodes.push_back(node_t());
+  return int(_nodes.size()) - 1;
+}
+/*--------------------------------------------------------------------------*/
 void SIM_DATA::set_limit()
 {
-  for (int ii = 1;  ii <= _total_nodes;  ++ii) {
+  for (int ii = 1;  ii < matrix_nodes();  ++ii) {
     set_limit(_v0[ii]);
   }
 }
@@ -196,7 +216,7 @@ void SIM_DATA::clear_limit()
 void SIM_DATA::keep_voltages()
 {
   if (!_freezetime) {
-    for (int ii = 1;  ii <= _total_nodes;  ++ii) {
+    for (int ii = 1;  ii < matrix_nodes();  ++ii) {
       _vdc[ii] = _v0[ii];
     }
     _last_time = (_time0 > 0.) ? _time0 : 0.;
@@ -207,14 +227,14 @@ void SIM_DATA::keep_voltages()
 /*--------------------------------------------------------------------------*/
 void SIM_DATA::restore_voltages()
 {
-  for (int ii = 1;  ii <= _total_nodes;  ++ii) {
+  for (int ii = 1;  ii < matrix_nodes();  ++ii) {
     _vt1[ii] = _v0[ii] = _vdc[ii];
   }
 }
 /*--------------------------------------------------------------------------*/
 void SIM_DATA::zero_voltages()
 {
-  for (int ii = 1;  ii <= _total_nodes;  ++ii) {
+  for (int ii = 1;  ii < matrix_nodes();  ++ii) {
     _vt1[ii] = _v0[ii] = _vdc[ii] = _i[ii] = 0.;
   }
 }
@@ -231,9 +251,9 @@ void SIM_DATA::map__nodes(CARD_LIST* scope)
   }else{itested();
   }
   assert(!_nm);
-  _nm = new int[_total_nodes+1];
+  _nm = new int[matrix_nodes()];
   _nm[0] = 0;
-  for (int node = 1;  node <= _total_nodes;  ++node) {
+  for (int node = 1;  node < matrix_nodes();  ++node) {
     _nm[node] = INVALID_NODE;
   }
   ::status.order.reset().start();
@@ -349,8 +369,8 @@ void SIM_DATA::init(CARD_LIST* scope)
     scope->make_fanout();
     map__nodes(scope);
     scope->map_nodes();
-    _aa.reinit(_total_nodes);
-    _acx.reinit(_total_nodes);
+    _aa.reinit(matrix_nodes()-1);
+    _acx.reinit(matrix_nodes()-1);
     scope->tr_iwant_matrix();
     scope->ac_iwant_matrix();
     _last_time = 0;
@@ -358,6 +378,8 @@ void SIM_DATA::init(CARD_LIST* scope)
     random_seeds.clear();
     scope->precalc_first();
   }
+  _aa.set_owner(this);
+  _acx.set_owner(this);
 }
 /*--------------------------------------------------------------------------*/
 void SIM_DATA::expand_last()
@@ -408,8 +430,8 @@ void SIM_DATA::alloc_hold_vectors(CARD_LIST* scope)
   }
 
   assert(!_vdc);
-  _vdc = new double[_total_nodes+1];
-  std::fill_n(_vdc, _total_nodes+1, 0);
+  _vdc = new double[matrix_nodes()];
+  std::fill_n(_vdc, matrix_nodes(), 0);
 
   assert(_nstat);
   assert(_vdc);
@@ -432,16 +454,16 @@ void SIM_DATA::alloc_vectors()
   assert(!_v0);
   assert(!_vt1);
 
-  _ac = new COMPLEX[_total_nodes+1];
-  _noise = new COMPLEX[_total_nodes+1];
-  _i   = new double[_total_nodes+1];
-  _v0  = new double[_total_nodes+1];
-  _vt1 = new double[_total_nodes+1];
-  std::fill_n(_ac, _total_nodes+1, 0);
-  std::fill_n(_noise, _total_nodes+1, 0);
-  std::fill_n(_i,  _total_nodes+1, 0);
-  std::fill_n(_v0, _total_nodes+1, 0);
-  std::fill_n(_vt1,_total_nodes+1, 0);
+  _ac = new COMPLEX[matrix_nodes()];
+  _noise = new COMPLEX[matrix_nodes()];
+  _i   = new double[matrix_nodes()];
+  _v0  = new double[matrix_nodes()];
+  _vt1 = new double[matrix_nodes()];
+  std::fill_n(_ac, matrix_nodes(), 0);
+  std::fill_n(_noise, matrix_nodes(), 0);
+  std::fill_n(_i,  matrix_nodes(), 0);
+  std::fill_n(_v0, matrix_nodes(), 0);
+  std::fill_n(_vt1,matrix_nodes(), 0);
 }
 /*--------------------------------------------------------------------------*/
 void SIM_DATA::unalloc_vectors()
@@ -475,6 +497,7 @@ void SIM_DATA::uninit()
     delete [] _vdc;
     _vdc = nullptr;
     _nstat = false;
+    _nodes.clear();
     delete [] _nm;
     _nm = nullptr;
   }else{

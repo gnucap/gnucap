@@ -32,6 +32,7 @@
 #ifndef NDEBUG
 #include "e_node_type.h"
 #endif
+#include "e_matrixnode.h"
 #include "globals.h"
 #include "m_union.h"
 #include "e_usernode.h" // BUG
@@ -428,6 +429,14 @@ void node_t::allocate(CARD* owner, int counter_hack)
       assert(nn);
     }
     if(!nn->is_digital()){
+      nn->set_owner(owner);
+      nn->expand();
+      if (dynamic_cast<MATRIX_NODE const*>(nn)) {//17227
+        // continuous.
+      }else if(dynamic_cast<LOGIC_NODE_BASE const*>(nn)){//411
+        // hybrid
+      }else{ untested();
+      }
       new_flat_number(nn, owner, counter_hack);
     }else if(LOGIC_NODE_BASE* ln = dynamic_cast<LOGIC_NODE_BASE*>(nn)){
       // for some reason logicnodes want to start analog.
