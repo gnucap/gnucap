@@ -547,6 +547,7 @@ static NODE const* resolve_type(NODE const* upper, NODE const* lower)
 // - map to resulting structure
 void node_t::connect(node_t& lower)
 {
+  assert(this != &lower);
   static NODE* electrical = node_dispatcher["electrical"];
   assert(electrical);
 
@@ -585,11 +586,13 @@ void node_t::connect(node_t& lower)
   assert(!lower._own);
   if(is_type(_nnn)) {
     assert(!_own);
+    // _nnn = nullptr;
   }else if(_nnn){
   }else{
   }
+
   if(is_type(lower._nnn)) {
-    lower._nnn = nullptr;
+    // lower._nnn = nullptr;
     assert(!lower._link);
   }else if(lower._nnn){ untested();
   }else{
@@ -602,15 +605,27 @@ void node_t::connect(node_t& lower)
     node_t* x = lower_root; // find_subset(&lower);
     node_t* y = old_root;
 
+    if(is_type(lower._nnn)) {
+    }else if(lower._nnn){ untested();
+    }else{
+    }
+
     if(x == y){
       u = x;
+    }else if(x->rank() == y->rank()){
+      u = set_parent(x, y);
+      assert(u == y);
     }else if(x->rank() < y->rank()){
       u = set_parent(x, y);
-    }else if(y->rank() < x->rank()){
-      u = set_parent(y, x);
+      assert(u == y);
     }else{
-      y->inc_rank(); // new parent.
-      u = set_parent(x, y);
+      assert(y->rank() < x->rank());
+      if(!is_type(lower._nnn)) {
+	u = set_parent(y, x);
+      }else{
+	y->inc_rank(); // new parent.
+	u = set_parent(x, y);
+      }
     }
   }
 
